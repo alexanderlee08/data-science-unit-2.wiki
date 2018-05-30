@@ -1,3 +1,4 @@
+```python
 cntry: categorical
 year: continuous - internal
 idno: continuous - ordinal
@@ -11,3 +12,4 @@ sclact: continuous - ordinal
 gndr: categorical
 agea: continuous - ratio
 partner: categorical
+```
