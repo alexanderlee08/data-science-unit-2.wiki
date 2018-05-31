@@ -124,7 +124,7 @@ g.map_diag(sns.kdeplot, lw=3)
 plt.show()
 ```
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/unit2%20lesson%201%20challenge_prepare%20features_pair%20grid v2.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/unit2%20lesson%201%20challenge_prepare%20features_pair%20grid%20v2.png)
 
 There's a couple pairings that look really promising.  I think combining the median age of males and females would be good.  Having a home equity and a high school degree also looks promising, as does having a.  To look at some hard numbers, we can look at a heat map.
 
@@ -183,7 +183,7 @@ female_age_median  0.187003         0.862147           1.000000  0.414387
 hi_mean           -0.210843         0.482496           0.414387  1.000000
 ```
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/unit2%20lesson%201%20challenge_prepare%20features_heat%20map v2.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/unit2%20lesson%201%20challenge_prepare%20features_heat%20map%20v2.png)
 
 There looks to be some strong correlations.  So let's create some features:
 1. Male age median and female age median
