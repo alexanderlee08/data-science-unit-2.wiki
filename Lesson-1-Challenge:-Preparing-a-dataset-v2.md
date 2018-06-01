@@ -122,7 +122,7 @@ Here are some columns I will look at:
 
 The first thing to do is to throw out the null values and check to make sure that each of this data is rich enough to be useful.  From the info above, we can see that most of the rows have values for each column.
 
-## Rent
+## Dependent Variable: Rent
 First let's start with the dependent variable, rent. 
 
 Checking the boxplot, it looks like there is are many outliers for the higher end, perhaps unsurprisingly.  Those properties look as though they may be predictable by location.
@@ -140,7 +140,7 @@ plt.boxplot(df['rent_mean'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_rent_v2.png)
 
-## Age
+## Independent Variable 1 & 2: Age
 
 As expected, between male and female ages are pretty much insync.  There are some outlier areas that have a high age and a low age.  In general, I think it a safe bet to combine these two variables.
 
@@ -182,6 +182,180 @@ plt.boxplot(df['male_age_mean'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_age_combined.png)
 
-From this we can see that the plot looks very similar.
+From this we can see that the plot looks very similar with a similar distribution.
 
+## Independent Variable 3: Debt
 
+This column refers to the percentage of homes that have debt. 
+
+```python
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['debt'].dropna(), bins = 50)
+plt.xlabel('% of homes with Debt')
+plt.axvline(np.mean(df['debt'].dropna()), color='r')
+plt.ylabel('Instances of Debt')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['debt'].dropna())
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_debt.png)
+
+This looks like a rich range.  It's surprising there are areas with almost no debt, and areas that are almost completely in debt.
+
+## Independent Variable 4, 5, 6, 7: Married, Separated, Divorced and Married but Separated
+
+Since some of these are mutually exclusive and at least one is a combination, I would expect that these variables would be related and ripe to be made into a feature.
+
+```python
+fig = plt.figure(figsize=(20,40))
+a1 = fig.add_subplot(821)
+plt.hist(df['separated'].dropna(), bins = 50)
+plt.xlabel('% seperated')
+plt.axvline(np.mean(df['separated'].dropna()), color='r')
+plt.ylabel('#')
+a2 = fig.add_subplot(822)
+plt.boxplot(df['separated'].dropna())
+
+a3 = fig.add_subplot(823)
+plt.hist(df['married'].dropna(), bins = 50)
+plt.xlabel('% married')
+plt.axvline(np.mean(df['married'].dropna()), color='r')
+plt.ylabel('#')
+a4 = fig.add_subplot(824)
+plt.boxplot(df['married'].dropna())
+
+a5 = fig.add_subplot(825)
+plt.hist(df['divorced'].dropna(), bins = 50)
+plt.xlabel('% divorced')
+plt.axvline(np.mean(df['divorced'].dropna()), color='r')
+plt.ylabel('#')
+a6 = fig.add_subplot(826)
+plt.boxplot(df['divorced'].dropna())
+
+a7 = fig.add_subplot(827)
+plt.hist(df['married_snp'].dropna(), bins = 50)
+plt.xlabel('% Married but separated')
+plt.axvline(np.mean(df['married_snp'].dropna()), color='r')
+plt.ylabel('#')
+a8 = fig.add_subplot(828)
+plt.boxplot(df['married_snp'].dropna())
+```
+!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined.png]
+
+Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).
+
+```python
+df['couple_status'] = df[['separated', 'divorced']].mean(axis=1)
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['couple_status'].dropna(), bins = 50, alpha=.5, label='not w/Partner')
+plt.hist(df['married'].dropna(), bins = 50, alpha=.5, label='w/Partner')
+plt.legend('upper right')
+plt.xlabel('Couple State')
+plt.ylabel('Number of States')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['couple_status'].dropna())
+```
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_couple_state_combined.png)
+
+Here is a comparison between married and couples that are no longer couples.  These appear to be independent variables.  I am not sure that couples that are no longer couples is useful as the range is limited.
+
+## Independent Variable 8, 9, 10, 11: % with Mortgage, home equity, second mortgage and home equity as second mortgage
+
+I would expect these variables to be related.  What would be really interesting as a predictor of rent is to see how many properties have some combination of the above.  What makes these variables different is that mortgage is the monthly payment of the first, which doesn't tell us how many properties have a first.  The variable "debt" however, can tell us, since a home equity line of credit can be a first, and the presence of a second presumes a first.
+
+```python
+fig = plt.figure(figsize=(20,30))
+fig.subplots_adjust(hspace=1.7)
+a1 = fig.add_subplot(10,2,1)
+plt.hist(df['hc_mortgage_mean'].dropna(), bins = 50)
+plt.xlabel('Mortgage Cost per Month')
+plt.axvline(np.mean(df['hc_mortgage_mean'].dropna()), color='r')
+plt.ylabel('#')
+a2 = fig.add_subplot(10,2,2)
+plt.boxplot(df['hc_mortgage_mean'].dropna())
+
+a3 = fig.add_subplot(10,2,3)
+plt.hist(df['home_equity'].dropna(), bins = 50)
+plt.xlabel('% with home equities')
+plt.axvline(np.mean(df['home_equity'].dropna()), color='r')
+plt.ylabel('#')
+a4 = fig.add_subplot(10,2,4)
+plt.boxplot(df['home_equity'].dropna())
+
+a5 = fig.add_subplot(10,2,5)
+plt.hist(df['second_mortgage'].dropna(), bins = 50)
+plt.xlabel('% with Second Mortgage')
+plt.axvline(np.mean(df['second_mortgage'].dropna()), color='r')
+plt.ylabel('#')
+a6 = fig.add_subplot(10,2,6)
+plt.boxplot(df['second_mortgage'].dropna())
+
+a7 = fig.add_subplot(10,2,7)
+plt.hist(df['home_equity_second_mortgage'].dropna(), bins = 50)
+plt.xlabel('% with home equity as second mortgage')
+plt.axvline(np.mean(df['home_equity_second_mortgage'].dropna()), color='r')
+plt.ylabel('#')
+a8 = fig.add_subplot(10,2,8)
+plt.boxplot(df['home_equity_second_mortgage'].dropna())
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_mortgage_combined.png)
+
+The number of seconds and home equities is very low.  These features are not rich enough to provide us much correlation with debt, although it may correlate with the extreme outliers of rent.
+
+## Independent Variable 12: High School Degree
+
+```python
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['hs_degree'].dropna(), bins = 50)
+plt.xlabel('% with HS degrees')
+plt.axvline(np.mean(df['hs_degree'].dropna()), color='r')
+plt.ylabel('Instances of %')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['hs_degree'].dropna())
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_hs_degree.png)
+
+High school degrees seem skewed to one side.  Most places have them.  Rent however, is also skewed so there may be a correlation.
+
+## Independent Variable 13: Income
+
+I would also expect this feature to be skewed as well.  There should be a strong correlation between this and rent, as income limits the amount of rent that can be had.
+
+```python
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['hi_mean'].dropna(), bins = 50)
+plt.xlabel('Monthly household income')
+plt.axvline(np.mean(df['hi_mean'].dropna()), color='r')
+plt.ylabel('#')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['hi_mean'].dropna())
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_monthly_income_v2.png)
+
+## Independent Variable 14: State
+
+This is the last variable I look at.  It's categorical so I correlate it with rent.  First I show it as a barplot so we get a sense that some states are very different in income.  I then show it as a boxplot so we can see that the means are around the same area, more or less.
+
+```python
+plt.figure(figsize=(10,8))
+df_long = df[['state_ab', 'rent_mean']]
+df_long = pd.melt(df_long, id_vars=['state_ab'])
+
+g = sns.FacetGrid(df_long, col="variable", size=20, aspect=1)
+g = g.map(sns.barplot, "state_ab", "value", palette=sns.cubehelix_palette(8))
+plt.show()
+
+g = sns.FacetGrid(df_long, col="variable", size=20, aspect=1)
+g = g.map(sns.boxplot, "state_ab", "value", palette=sns.cubehelix_palette(2))
+plt.show()
+```
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_state.png)
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_state.png)
