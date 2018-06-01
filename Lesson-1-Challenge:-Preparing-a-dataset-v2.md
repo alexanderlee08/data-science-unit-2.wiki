@@ -1,5 +1,8 @@
 I chose this dataset: https://www.kaggle.com/goldenoakresearch/us-acs-mortgage-equity-loans-rent-statistics
 
+We have a rich dataset containing all the information about who owns or rents property. 
+
+
 ```python
 import pandas as pd
 import numpy as np
@@ -96,15 +99,13 @@ separated                      38755 non-null float64
 divorced                       38755 non-null float64
 ```
 
-We have a rich dataset containing all the information about who owns or rents property. 
-
 In order to anchor the analysis we need to ask a question.  I am going to ask:
 
 **What provides the most information about the price of rent? **
 
 From this question, we can then throw out columns that do not contribute.
 
-Since there is a vast amount of data here, I am going to throw out some columns, and combine others.  There are many columns which have derived data, such as mean and median, standard deviation and so on.  For each I may 
+Since there is a vast amount of data here, I am going to throw out some columns, and combine others.  There are many columns which have derived data, such as mean and median, standard deviation and so on.  I am going to ignore everything except the mean, since this is just an example of feature analysis/creation. 
 
 Here are some columns I will look at:
 * age male
