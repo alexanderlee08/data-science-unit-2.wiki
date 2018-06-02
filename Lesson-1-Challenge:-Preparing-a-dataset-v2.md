@@ -101,13 +101,13 @@ divorced                       38755 non-null float64
 
 In order to anchor the analysis we need to ask a question.  I am going to ask:
 
-**What provides the most information about the price of rent? **
+**What provides the most information about the price of rent?**
 
 From this question, we can then throw out columns that do not contribute.
 
 Since there is a vast amount of data here, I am going to throw out some columns, and combine others.  There are many columns which have derived data, such as mean and median, standard deviation and so on.  I am going to ignore everything except the mean, since this is just an example of feature analysis/creation. 
 
-Here are some columns I will look at:
+Here are some features I will look at:
 * age male
 * age female
 * debt
@@ -122,6 +122,8 @@ Here are some columns I will look at:
 * income
 
 The first thing to do is to throw out the null values and check to make sure that each of this data is rich enough to be useful.  From the info above, we can see that most of the rows have values for each column.
+
+Let's go through each feature and then decide what to combine or remove.
 
 ## Dependent Variable: Rent
 First let's start with the dependent variable, rent. 
