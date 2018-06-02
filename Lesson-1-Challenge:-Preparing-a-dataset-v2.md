@@ -128,7 +128,7 @@ Let's go through each feature and then decide what to combine or remove.
 ## Dependent Variable: Rent
 First let's start with the dependent variable, rent. 
 
-Checking the boxplot, it looks like there is are many outliers for the higher end, perhaps unsurprisingly.  Those properties look as though they may be predictable by location.
+Checking the boxplot, it looks like there is are many outliers for the higher end, perhaps unsurprisingly.  Those properties look as though they may be predictable by location... but that is what we are going to find out.
 
 ```python
 fig = plt.figure(figsize=(10,8))
@@ -145,7 +145,7 @@ plt.boxplot(df['rent_mean'].dropna())
 
 ## Independent Variable 1 & 2: Age
 
-As expected, between male and female ages are pretty much insync.  There are some outlier areas that have a high age and a low age.  In general, I think it a safe bet to combine these two variables.
+As expected, between male and female ages are pretty much in sync.  There are some outlier areas that have a high age and a low age.  In general, I think it a safe bet to combine these two variables.
 
 ```python
 fig = plt.figure(figsize=(10,8))
@@ -204,11 +204,13 @@ plt.boxplot(df['debt'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_debt.png)
 
-This looks like a rich range.  It's surprising there are areas with almost no debt, and areas that are almost completely in debt.
+This looks like a rich range.  It's surprising there are areas with almost no debt, and areas that are almost completely in debt. 
+
+Since the data is arranged by place, it would be intuitive to say that there are areas that are completely in debt or out of debt.  But does this correlate with state?  If so then it should correlate with rent if homes that have debt correlate with the price of rent.  We can check all this out later on with a heatmap.
 
 ## Independent Variable 4, 5, 6, 7: Married, Separated, Divorced and Married but Separated
 
-Since some of these are mutually exclusive and at least one is a combination, I would expect that these variables would be related and ripe to be made into a feature.
+Since some of these are mutually exclusive and at least one is a combination, I would expect that these variables would be related and ripe to be made into a feature, or two.
 
 ```python
 fig = plt.figure(figsize=(20,40))
@@ -244,7 +246,7 @@ plt.ylabel('#')
 a8 = fig.add_subplot(828)
 plt.boxplot(df['married_snp'].dropna())
 ```
-!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined.png]
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined.png)
 
 Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).
 
@@ -260,7 +262,7 @@ plt.ylabel('Number of States')
 a2 = fig.add_subplot(222)
 plt.boxplot(df['couple_status'].dropna())
 ```
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_couple_state_combined.png)
+!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_couple_state_combined.png)
 
 Here is a comparison between married and couples that are no longer couples.  These appear to be independent variables.  I am not sure that couples that are no longer couples is useful as the range is limited.
 
