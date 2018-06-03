@@ -1,7 +1,7 @@
 I chose this dataset: https://www.kaggle.com/goldenoakresearch/us-acs-mortgage-equity-loans-rent-statistics
 
+# Description and Problem
 We have a rich dataset containing all the information about who owns or rents property. 
-
 
 ```python
 import pandas as pd
@@ -123,6 +123,7 @@ Here are some features I will look at:
 
 The first thing to do is to throw out the null values and check to make sure that each of this data is rich enough to be useful.  From the info above, we can see that most of the rows have values for each column.
 
+# Features and Feature Creation
 Let's go through each feature and then decide what to combine or remove.
 
 ## Dependent Variable: Rent
@@ -189,7 +190,7 @@ plt.boxplot(df['male_age_mean'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_age_combined.png)
 
-From this we can see that the plot looks very similar with a similar distribution.
+From this we can see that the plot looks very similar with a similar distribution, so we can ignore mean age of men and women.
 
 ## Independent Variable 3: Debt
 
@@ -210,7 +211,7 @@ plt.boxplot(df['debt'].dropna())
 
 This looks like a rich range.  It's surprising there are areas with almost no debt, and areas that are almost completely in debt. 
 
-Since the data is arranged by place, it would be intuitive to say that there are areas that are completely in debt or out of debt.  But does this correlate with state?  If so then it should correlate with rent if homes that have debt correlate with the price of rent.  We can check all this out later on with a heatmap.
+Since the data is arranged by place, it would be intuitive to say that there are areas that are completely in debt or out of debt.  But does this correlate with state?  If so then it should correlate with rent if homes that have debt correlate with the price of rent.  Since we are going to look at mortgages and home equities, it may be more interesting to look at debt free homes as a feature.  We will calculate that below when we get to mortgages.
 
 ## Independent Variable 4, 5, 6, 7: Married, Separated, Divorced and Married but Separated
 
@@ -252,7 +253,9 @@ plt.boxplot(df['married_snp'].dropna())
 ```
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined.png)
 
-Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).  From these charts, it looks like it makes sense to combined separated and divorced into the same feature.
+Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).  From these charts, it looks like it makes sense to combined separated and divorced into the same feature, especially since they have the same distribution.
+
+### Feature 2: Post-Couple individuals
 
 ```python
 df['couple_status'] = df[['separated', 'divorced']].mean(axis=1)
@@ -271,7 +274,7 @@ plt.boxplot(df['couple_status'].dropna())
 
 Here is a comparison between married and couples that are no longer couples.  These appear to be independent variables.  I am not sure that couples that are no longer couples is useful as the range is limited, but there may be a predictor for the lower range of rent here.
 
-Also, I show that married couples and separated/non couples have different distributions.
+Also, I show that married couples and separated/non couples have different distributions, so they deserve different consideration.
 
 ## Independent Variable 8, 9, 10, 11: % with Mortgage, home equity, second mortgage and home equity as second mortgage
 
@@ -315,7 +318,7 @@ plt.boxplot(df['home_equity_second_mortgage'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_mortgage_combined.png)
 
-The number of seconds and home equities is very low.  These features are not rich enough to provide us much correlation with debt, although it may correlate with the extreme outliers of rent.
+The number of seconds and home equities is very low.  These features are not rich enough to provide us much correlation with debt, although it may correlate with the extreme outliers of rent.  We will not consider these features.
 
 It might be worth it to find out how many debts are mortgages that are not equity lines of credit.  Equity lines of credit aren't used for purchases, so if we subtract the debt from equity and add back the second mortgages that are equities, we should get the number of properties that have a non-equity first.  There might be a correlation with non-equity firsts and rent since most likely a non-equity first would be a home that still has its purchase loan (hasn't been paid off)... since people may not make enough to pay off the loan.
 
@@ -325,7 +328,7 @@ We may also want a third feature that will correlate with the number of properti
 
 Let's do all three.
 
-### Feature 2: Non-equity First Mortgage.
+### Feature 3: Non-equity First Mortgage.
 
 Most first mortgages are probably non-equity.  So I would imagine that this curve would look alot like the debt properties.
 
@@ -345,11 +348,11 @@ plt.xlabel('First Mortgage that are non home-equity')
 ```
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_first_and%20comparison_v3.png)
 
-So these two distributions do look the same.
+So these two distributions do look the same.  Since we are going to create a feature that is property that is debt free (free and clear properties) which is even more different that this, we will keep this feature.
 
-*Second* lets look at Equity home loans.  Based on the distribution above, most likely this is going to be a very small market as the number of home equity loans is low.
+### Feature 4: Equity Firsts
 
-### Feature 3: Equity Firsts
+Lets look at Equity home loans that are first mortgages.  Based on the distribution above, most likely this is going to be a very small market as the number of home equity loans is already low.
 
 ```python
 #Equity First
@@ -370,7 +373,7 @@ plt.setp(a2, xticklabels=['Equity 1st', 'All Equity'])
 ```
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_equity_first_v2.png)
 
-So it is indeed small.  There are even less home equity loans than there are non-home equity.
+So it is indeed small.  There are even less home equity loans than there are non-home equity, so let us keep equity and discard homes with first mortgages that are home equity loans.
 
 ### Feature 4: Free and clear homes
 
@@ -390,6 +393,9 @@ plt.xlabel('Debt Free')
 ```
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_debt_free.png)
+
+As stated before we will keep this as a different aspect than homes with debt because we are also keeping homes with first mortgages.
+
 ## Independent Variable 12: High School Degree
 
 ```python
@@ -405,7 +411,7 @@ plt.boxplot(df['hs_degree'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_hs_degree.png)
 
-High school degrees seem skewed to one side.  Most places have them.  Rent however, is also skewed so there may be a correlation.
+High school degrees seem skewed to one side.  Most places have them.  Rent however, is also skewed so there may be a correlation.  In a more detailed study it may be more interesting to split rent as below mean, and above mean and see if there's any correlation with high school degrees there.
 
 ## Independent Variable 13: Income
 
@@ -423,6 +429,8 @@ plt.boxplot(df['hi_mean'].dropna())
 ```
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_monthly_income_v2.png)
+
+Rent seems very tied to income since low income limits rent.  But how whether income can predict rent is a different matter.
 
 ## Independent Variable 14: State
 
@@ -449,3 +457,66 @@ As expected, there are states that have a very high income.
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_state.png)
 
 Perhaps interestingly, the mean of the boxplots shows that the states within the first standard deviation are within $500 - $1500 of rent a month.  Since the mean of rent is close to $1000, this is perhaps not surprising.  What we can do is get the mean of each state, and then see if that matches the mean of rent.  If that's true and if mean variance is close to the variance of rent, this could give us an additional feature, although there is already a stateid feature in the original data.
+
+Since this feature is difficult for me to calculate in a heat map, let's first see if the distribution of the mean of the states correlates well with the mean of rent.
+
+#Feature Assessment
+
+The first feature we will assess will be the mean rent by state.  To do this we can take a look at their boxplots and at their mean and variance.
+
+From just eyeballing the boxplot above, I would assume that the mean of all the state means would also be close to the mean of all the rent.  We will look at their variance and then run an appropriate t-test to see if using state is a good measure of rent.
+
+```python
+df_state_rent = df.groupby('state')['rent_mean'].mean()
+print(np.mean(df_state_rent))
+print(np.mean(df['rent_mean']))
+#results
+984.887106755393
+1054.8334637121447
+```
+
+So it looks like the results are within 6-7% of each other.  That's fairly promising.  We already know from the barplots however, that the actual variance of the states is wide.  So using only the mean of the states means that we are going to miss out on the outliers of rent.  A boxplot will show this.
+
+```python
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(111)
+data_equity = [df_state_rent.dropna(), df['rent_mean'].dropna()]
+plt.boxplot(data_equity)
+plt.xlabel('Comparison of Rent Mean with Rent Mean by State')
+plt.setp(a1, xticklabels=['Rent Mean by State', 'Rent Mean'])
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_by_states.png)
+
+As expected the outliers are all missing, although their standard deviations look right.  How does this compare with a t-test and the variation?  I would expect the variation for the rent means to be quite high compared to the variation for the states.
+
+```python
+print(np.var(df_state_rent))
+print(np.var(df['rent_mean']))
+print(stats.ttest_ind(df_state_rent, df['rent_mean'].dropna(), equal_var=False))
+
+#result
+58809.609957398185
+190582.8012043679
+Ttest_indResult(statistic=-2.055405277838014, pvalue=0.04493340006780289)
+```
+
+Given this somewhat low p-value I think it's a good target to compare for all the other variables.
+
+## Assessing and discarding features
+
+Let's first add all the features we want to look at, discarding the ones we've discussed to discard along the way.
+
+```python
+df_features = df[['rent_mean', 'hi_mean', 'hs_degree', 'debt_free', 'home_equity', 'first_mortgage', 'hc_mortgage_mean', 'neg_married', 'couple_status', 'hc_mortgage_mean', 'married', 'age_mean']].dropna()
+
+corrmat = df_features.corr()
+print(corrmat)
+
+# Set up the matplotlib figure.
+f, ax = plt.subplots(figsize=(15, 10))
+
+# Draw the heatmap using seaborn.
+sns.heatmap(corrmat, vmax=.8, square=True)
+plt.show()
+```
