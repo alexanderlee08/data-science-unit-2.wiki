@@ -543,7 +543,8 @@ f, ax = plt.subplots(figsize=(15, 10))
 sns.heatmap(corrmat, vmax=.8, square=True)
 plt.show()
 
-#results '''
+#results 
+'''
                   rent_mean   hi_mean  hs_degree  debt_free  home_equity  \
 rent_mean          1.000000  0.761352   0.361233  -0.450467     0.415717   
 hi_mean            0.761352  1.000000   0.589934  -0.422278     0.472222   
@@ -585,6 +586,7 @@ couple_status          1.000000         -0.435745 -0.345628  0.122237
 hc_mortgage_mean      -0.435745          1.000000  0.233927  0.075868  
 married               -0.345628          0.233927  1.000000  0.380508  
 age_mean               0.122237          0.075868  0.380508  1.000000 
-'''```
+'''
+```
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_heatmap.png)
 
