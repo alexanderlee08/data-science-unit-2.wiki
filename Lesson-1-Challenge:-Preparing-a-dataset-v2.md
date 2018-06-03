@@ -327,26 +327,27 @@ We may also want a third feature that will correlate with the number of properti
 
 Let's do all three.
 
-First, non-equity firsts.  Most first mortgages are probably non-equity.  So I would imagine that this curve would look alot like the debt properties.
+*First*, non-equity firsts.  Most first mortgages are probably non-equity.  So I would imagine that this curve would look alot like the debt properties.
 
 ```python
-#Establishing non-equity first
-df['equity_first'] = df['home_equity'] - df['home_equity_second_mortgage']
+df['first_mortgage'] = df['debt'] - df['home_equity'] + df['home_equity_second_mortgage']
 fig = plt.figure(figsize=(10,8))
 a1 = fig.add_subplot(221)
-plt.hist(df['equity_first'].dropna(), bins = 50, alpha=.5, label='Equity First')
-plt.hist(df['home_equity'].dropna(), bins = 50, alpha=.5, label='Total Home Equity Loans')
-plt.hist(df['first_mortgage'].dropna(), bins = 50, alpha=.5, label='First Mortgages')
-plt.xlabel('First Mortgage as Equity Home Loan')
-plt.legend()
-plt.ylabel('#')
-a2 = fig.add_subplot(222)
-plt.boxplot(df['equity_first'].dropna())
-plt.xlabel['First Mortgage as Equity Home Loan']
-```
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_first_and%20comparison_v2.png)
+plt.hist(df['first_mortgage'].dropna(), bins = 50, alpha=.5, label='First Mortgage, non-home equity')
+plt.hist(df['debt'].dropna(), bins = 50, alpha=.5, label='Properties with Debt')
 
-So it does.
+plt.xlabel('Comparison of non-equity first mtg, properties with debt')
+plt.legend()
+plt.ylabel('Instances')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['first_mortgage'].dropna())
+plt.xlabel('First Mortgage that are non home-equity')
+```
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_first_and%20comparison_v3.png)
+
+So these two distributions do look the same.
+
+*Second* lets look at Equity home loans.  Based on the distribution above, most likely this is going to be a very small market as the number of home equity loans is low.
 
 ```python
 #Equity First
@@ -356,16 +357,22 @@ a1 = fig.add_subplot(221)
 plt.hist(df['equity_first'].dropna(), bins = 50, alpha=.5, label='Equity First')
 plt.hist(df['home_equity'].dropna(), bins = 50, alpha=.5, label='Total Home Equity Loans')
 plt.hist(df['first_mortgage'].dropna(), bins = 50, alpha=.5, label='First Mortgages (non equity)')
-plt.xlabel('First Mortgage as Equity Home Loan')
+plt.xlabel('Comparison of First Mortgage, Equity Home Loan and First as Equity')
 plt.legend()
 plt.ylabel('#')
 a2 = fig.add_subplot(222)
-plt.boxplot(df['equity_first'].dropna())
+data_equity = [df['equity_first'].dropna(), df['home_equity'].dropna()]
+plt.boxplot(data_equity)
 plt.xlabel('First Mortgage as Equity Home Loan')
+plt.setp(a2, xticklabels=['Equity 1st', 'All Equity'])
 ```
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_equity_first.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_equity_first_v2.png)
+
+So it is indeed small.  There are even less home equity loans than there are non-home equity.
 
 ```python
+
+This is the inverse/mirror of properties that have debt.  I am not sure how useful this feature will be since debt is already available.
 
 #Properties that are debt free
 df['debt_free'] = 1 - df['debt']
