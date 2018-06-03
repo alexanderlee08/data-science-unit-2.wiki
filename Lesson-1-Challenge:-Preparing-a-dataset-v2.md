@@ -548,3 +548,65 @@ So arranging the mean of rent is the only way to make use of state as an indicat
 That's really interesting.  It suggests that arranging rent by state is actually only viable because the mean of rent is really just arranged by the place, as indicated in the documents.  So that suggests that carving up the mean into chunks geographically is random (independent) of any other variables.  It only then, makes sense in terms of politics and how the different segregations of state by industry and history are only good because the laws in states are different, making the borders of states rational.  Sometimes we forget that rational is not the same as natural.  Natural might be how people's height differ, or how prices of products distribute in a natural fashion (I am guessing).  But there isn't otherwise a relationship between the mean rent (which is really filtered by state and any other "random" processes by which rent is decided).  Whatever processes which helped determine rent certainly isn't regular enough in influence across the geography of the United States to register as even correlating much with how rent is effected in terms of the divisions of first place and then state.  Obviously whatever effects cutting places into states did not alter very strongly the distributions of rent gathered by place and gathered by state so that there still appeared a p-variance of .044...
 
 So in terms of preparing the features for this model, there appears still needs to be more work done unless we want to guess by state.  My guesses for selective features all were off except for doing it by state, and that's obviously directly related to rent since its a value derived from values that it's supposed to be correlated to.
+
+PS:
+(However since this part of a course meant for me to show off that I can do the coding here is the coding for a heatmap:
+
+```python
+corrmat = df_features.corr()
+print(corrmat)
+
+# Set up the matplotlib figure.
+f, ax = plt.subplots(figsize=(15, 10))
+
+# Draw the heatmap using seaborn.
+sns.heatmap(corrmat, vmax=.8, square=True)
+plt.show()
+
+#results
+                  rent_mean   hi_mean  hs_degree  debt_free  home_equity  \
+rent_mean          1.000000  0.761352   0.361233  -0.450467     0.415717   
+hi_mean            0.761352  1.000000   0.589934  -0.422278     0.472222   
+hs_degree          0.361233  0.589934   1.000000  -0.278383     0.359128   
+debt_free         -0.450467 -0.422278  -0.278383   1.000000    -0.532463   
+home_equity        0.415717  0.472222   0.359128  -0.532463     1.000000   
+first_mortgage     0.319829  0.248165   0.141341  -0.920250     0.203240   
+hc_mortgage_mean   0.758924  0.770999   0.337678  -0.403741     0.468002   
+neg_married       -0.263698 -0.547552  -0.383902   0.091492    -0.187391   
+couple_status     -0.411446 -0.483989  -0.204522   0.265209    -0.252273   
+hc_mortgage_mean   0.758924  0.770999   0.337678  -0.403741     0.468002   
+married            0.263698  0.547552   0.383902  -0.091492     0.187391   
+age_mean           0.029099  0.174462   0.327690   0.314663     0.006902   
+
+                  first_mortgage  hc_mortgage_mean  neg_married  \
+rent_mean               0.319829          0.758924    -0.263698   
+hi_mean                 0.248165          0.770999    -0.547552   
+hs_degree               0.141341          0.337678    -0.383902   
+debt_free              -0.920250         -0.403741     0.091492   
+home_equity             0.203240          0.468002    -0.187391   
+first_mortgage          1.000000          0.236444    -0.004078   
+hc_mortgage_mean        0.236444          1.000000    -0.233927   
+neg_married            -0.004078         -0.233927     1.000000   
+couple_status          -0.176443         -0.435745     0.345628   
+hc_mortgage_mean        0.236444          1.000000    -0.233927   
+married                 0.004078          0.233927    -1.000000   
+age_mean               -0.389187          0.075868    -0.380508   
+
+                  couple_status  hc_mortgage_mean   married  age_mean  
+rent_mean             -0.411446          0.758924  0.263698  0.029099  
+hi_mean               -0.483989          0.770999  0.547552  0.174462  
+hs_degree             -0.204522          0.337678  0.383902  0.327690  
+debt_free              0.265209         -0.403741 -0.091492  0.314663  
+home_equity           -0.252273          0.468002  0.187391  0.006902  
+first_mortgage        -0.176443          0.236444  0.004078 -0.389187  
+hc_mortgage_mean      -0.435745          1.000000  0.233927  0.075868  
+neg_married            0.345628         -0.233927 -1.000000 -0.380508  
+couple_status          1.000000         -0.435745 -0.345628  0.122237  
+hc_mortgage_mean      -0.435745          1.000000  0.233927  0.075868  
+married               -0.345628          0.233927  1.000000  0.380508  
+age_mean               0.122237          0.075868  0.380508  1.000000 
+```
+
+!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_heatmap.png]
+
+Apparently correlation values don't matter when there is no relationship between the models... of course correlation is directly related to the regression line -- and lines can be drawn anywhere.  So doing a t-test is important since the curve of the distribution means more than a scatter plot of many values that are arbitrary to each other.)
