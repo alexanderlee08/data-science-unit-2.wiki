@@ -326,6 +326,9 @@ We may also want a third feature that will correlate with the number of properti
 ### Features 2, 3, 4: Non-equity Firsts, Equity Firsts and Free and clear homes.
 
 Let's do all three.
+
+First, non-equity firsts.  Most first mortgages are probably non-equity.  So I would imagine that this curve would look alot like the debt properties.
+
 ```python
 #Establishing non-equity first
 df['equity_first'] = df['home_equity'] - df['home_equity_second_mortgage']
@@ -340,7 +343,12 @@ plt.ylabel('#')
 a2 = fig.add_subplot(222)
 plt.boxplot(df['equity_first'].dropna())
 plt.xlabel['First Mortgage as Equity Home Loan']
+```
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_first_and%20comparison_v2.png)
 
+So it does.
+
+```python
 #Equity First
 df['equity_first'] = df['home_equity'] - df['home_equity_second_mortgage']
 fig = plt.figure(figsize=(10,8))
@@ -354,6 +362,10 @@ plt.ylabel('#')
 a2 = fig.add_subplot(222)
 plt.boxplot(df['equity_first'].dropna())
 plt.xlabel('First Mortgage as Equity Home Loan')
+```
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_equity_first.png)
+
+```python
 
 #Properties that are debt free
 df['debt_free'] = 1 - df['debt']
@@ -366,10 +378,6 @@ a2 = fig.add_subplot(222)
 plt.boxplot(df['debt_free'].dropna())
 plt.xlabel('Debt Free')
 ```
-
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_first_and%20comparison.png)
-
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_equity_first.png)
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_debt_free.png)
 ## Independent Variable 12: High School Degree
