@@ -168,7 +168,11 @@ plt.boxplot(df['female_age_mean'].dropna())
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_age.png)
 
-The first feature we will create will be a combination of male and female ages.
+Since males and females look to have the same distribution, we can create a new feature that is combination of male and female ages.
+
+### Feature 1: Median Age
+
+We would expect that this new distribution would be the same as the previous.
 
 ```python
 df['age_mean'] = df[['female_age_mean', 'male_age_mean']].mean(axis=1)
@@ -248,27 +252,30 @@ plt.boxplot(df['married_snp'].dropna())
 ```
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined.png)
 
-Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).
+Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).  From these charts, it looks like it makes sense to combined separated and divorced into the same feature.
 
 ```python
 df['couple_status'] = df[['separated', 'divorced']].mean(axis=1)
+df['neg_married'] = 1 - df['married']
 fig = plt.figure(figsize=(10,8))
 a1 = fig.add_subplot(221)
 plt.hist(df['couple_status'].dropna(), bins = 50, alpha=.5, label='not w/Partner')
 plt.hist(df['married'].dropna(), bins = 50, alpha=.5, label='w/Partner')
-plt.legend('upper right')
+plt.legend()
 plt.xlabel('Couple State')
 plt.ylabel('Number of States')
 a2 = fig.add_subplot(222)
 plt.boxplot(df['couple_status'].dropna())
 ```
-!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_couple_state_combined.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_couple_state_combined_v4.png)
 
-Here is a comparison between married and couples that are no longer couples.  These appear to be independent variables.  I am not sure that couples that are no longer couples is useful as the range is limited.
+Here is a comparison between married and couples that are no longer couples.  These appear to be independent variables.  I am not sure that couples that are no longer couples is useful as the range is limited, but there may be a predictor for the lower range of rent here.
+
+Also, I show that married couples and separated/non couples have different distributions.
 
 ## Independent Variable 8, 9, 10, 11: % with Mortgage, home equity, second mortgage and home equity as second mortgage
 
-I would expect these variables to be related.  What would be really interesting as a predictor of rent is to see how many properties have some combination of the above.  What makes these variables different is that mortgage is the monthly payment of the first, which doesn't tell us how many properties have a first.  The variable "debt" however, can tell us, since a home equity line of credit can be a first, and the presence of a second presumes a first.
+I would expect these variables to be related.  What would be really interesting as a predictor of rent is to see how many properties have some combination of the above.  What makes these variables different is that mortgage is the monthly payment of the first, which doesn't tell us how many properties have a first.  The variable "debt" however, can tell us, since a home equity line of credit can be a first, and the presence of a second presumes a first.  
 
 ```python
 fig = plt.figure(figsize=(20,30))
@@ -310,6 +317,61 @@ plt.boxplot(df['home_equity_second_mortgage'].dropna())
 
 The number of seconds and home equities is very low.  These features are not rich enough to provide us much correlation with debt, although it may correlate with the extreme outliers of rent.
 
+It might be worth it to find out how many debts are mortgages that are not equity lines of credit.  Equity lines of credit aren't used for purchases, so if we subtract the debt from equity and add back the second mortgages that are equities, we should get the number of properties that have a non-equity first.  There might be a correlation with non-equity firsts and rent since most likely a non-equity first would be a home that still has its purchase loan (hasn't been paid off)... since people may not make enough to pay off the loan.
+
+Equity loans only happen after a property is paid off, so an equity-first would happen after a home is paid off and the owner encumbered the property with a loan to get a cash-out.  Owners that do this might do this in areas in which their income does not keep up with the standard of living of that area -- which may correlate with a higher rent (in general - but certainly rent higher than median income).  To find equity firsts, we should subtract equity seconds from equities.
+
+We may also want a third feature that will correlate with the number of properties that are debt free, even though that is just 1 - properties that have debt.
+
+### Features 2, 3, 4: Non-equity Firsts, Equity Firsts and Free and clear homes.
+
+Let's do all three.
+```python
+#Establishing non-equity first
+df['equity_first'] = df['home_equity'] - df['home_equity_second_mortgage']
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['equity_first'].dropna(), bins = 50, alpha=.5, label='Equity First')
+plt.hist(df['home_equity'].dropna(), bins = 50, alpha=.5, label='Total Home Equity Loans')
+plt.hist(df['first_mortgage'].dropna(), bins = 50, alpha=.5, label='First Mortgages')
+plt.xlabel('First Mortgage as Equity Home Loan')
+plt.legend()
+plt.ylabel('#')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['equity_first'].dropna())
+plt.xlabel['First Mortgage as Equity Home Loan']
+
+#Equity First
+df['equity_first'] = df['home_equity'] - df['home_equity_second_mortgage']
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['equity_first'].dropna(), bins = 50, alpha=.5, label='Equity First')
+plt.hist(df['home_equity'].dropna(), bins = 50, alpha=.5, label='Total Home Equity Loans')
+plt.hist(df['first_mortgage'].dropna(), bins = 50, alpha=.5, label='First Mortgages (non equity)')
+plt.xlabel('First Mortgage as Equity Home Loan')
+plt.legend()
+plt.ylabel('#')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['equity_first'].dropna())
+plt.xlabel('First Mortgage as Equity Home Loan')
+
+#Properties that are debt free
+df['debt_free'] = 1 - df['debt']
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['debt_free'].dropna(), bins = 50, alpha=.5)
+plt.xlabel('Debt Free')
+plt.ylabel('#')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['debt_free'].dropna())
+plt.xlabel('Debt Free')
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_first_and%20comparison.png)
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_equity_first.png)
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_debt_free.png)
 ## Independent Variable 12: High School Degree
 
 ```python
