@@ -276,6 +276,29 @@ Here is a comparison between married and couples that are no longer couples.  Th
 
 Also, I show that married couples and separated/non couples have different distributions, so they deserve different consideration.
 
+### Feature 3: Never married people
+
+To look at the never married people we would need to subtract from 1 the married people and the divorced people.  Presumably, since the number of divorced people are low, the never married people and the married people would appear to be mirror images.
+
+```python
+df['neg_married'] = 1 - df['married'] - df['divorced']
+fig = plt.figure(figsize=(10,8))
+a1 = fig.add_subplot(221)
+plt.hist(df['couple_status'].dropna(), bins = 50, alpha=.5, label='not w/Partner')
+plt.hist(df['married'].dropna(), bins = 50, alpha=.5, label='w/Partner')
+plt.hist(df['neg_married'].dropna(), bins = 50, alpha=.5, label='Never Married')
+plt.legend()
+plt.xlabel('Single')
+plt.ylabel('Instances')
+a2 = fig.add_subplot(222)
+plt.boxplot(df['neg_married'].dropna())
+plt.xlabel('Never Married')
+```
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_never_married.png)
+
+For comparison I added the post-married people.  Just from seeing you can tell that these two distributions are different, although the presence of the post-married people might account for how the married people distribution is shifted to the right.  We will keep this feature.
+
 ## Independent Variable 8, 9, 10, 11: % with Mortgage, home equity, second mortgage and home equity as second mortgage
 
 I would expect these variables to be related.  What would be really interesting as a predictor of rent is to see how many properties have some combination of the above.  What makes these variables different is that mortgage is the monthly payment of the first, which doesn't tell us how many properties have a first.  The variable "debt" however, can tell us, since a home equity line of credit can be a first, and the presence of a second presumes a first.  
