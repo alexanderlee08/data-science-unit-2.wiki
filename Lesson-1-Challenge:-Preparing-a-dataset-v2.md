@@ -323,11 +323,11 @@ Equity loans only happen after a property is paid off, so an equity-first would 
 
 We may also want a third feature that will correlate with the number of properties that are debt free, even though that is just 1 - properties that have debt.
 
-### Features 2, 3, 4: Non-equity Firsts, Equity Firsts and Free and clear homes.
-
 Let's do all three.
 
-*First*, non-equity firsts.  Most first mortgages are probably non-equity.  So I would imagine that this curve would look alot like the debt properties.
+### Feature 2: Non-equity First Mortgage.
+
+Most first mortgages are probably non-equity.  So I would imagine that this curve would look alot like the debt properties.
 
 ```python
 df['first_mortgage'] = df['debt'] - df['home_equity'] + df['home_equity_second_mortgage']
@@ -348,6 +348,8 @@ plt.xlabel('First Mortgage that are non home-equity')
 So these two distributions do look the same.
 
 *Second* lets look at Equity home loans.  Based on the distribution above, most likely this is going to be a very small market as the number of home equity loans is low.
+
+### Feature 3: Equity Firsts
 
 ```python
 #Equity First
@@ -370,10 +372,11 @@ plt.setp(a2, xticklabels=['Equity 1st', 'All Equity'])
 
 So it is indeed small.  There are even less home equity loans than there are non-home equity.
 
+### Feature 4: Free and clear homes
+
+This is the inverse/mirror of properties that have debt.  I am not sure how useful this feature will be since debt is already available.  If this correlates to the rental curve, it will be the inverse of the homes with debt.
+
 ```python
-
-This is the inverse/mirror of properties that have debt.  I am not sure how useful this feature will be since debt is already available.
-
 #Properties that are debt free
 df['debt_free'] = 1 - df['debt']
 fig = plt.figure(figsize=(10,8))
@@ -438,6 +441,11 @@ g = sns.FacetGrid(df_long, col="variable", size=20, aspect=1)
 g = g.map(sns.boxplot, "state_ab", "value", palette=sns.cubehelix_palette(2))
 plt.show()
 ```
+
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_state.png)
 
+As expected, there are states that have a very high income.
+
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_state.png)
+
+Perhaps interestingly, the mean of the boxplots shows that the states within the first standard deviation are within $500 - $1500 of rent a month.  Since the mean of rent is close to $1000, this is perhaps not surprising.  What we can do is get the mean of each state, and then see if that matches the mean of rent.  If that's true and if mean variance is close to the variance of rent, this could give us an additional feature, although there is already a stateid feature in the original data.
