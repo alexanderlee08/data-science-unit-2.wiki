@@ -606,6 +606,6 @@ married               -0.345628          0.233927  1.000000  0.380508
 age_mean               0.122237          0.075868  0.380508  1.000000 
 ```
 
-!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_heatmap.png]
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_heatmap.png)
 
 Apparently correlation values don't matter when there is no relationship between the models... of course correlation is directly related to the regression line -- and lines can be drawn anywhere.  So doing a t-test is important since the curve of the distribution means more than a scatter plot of many values that are arbitrary to each other.)
