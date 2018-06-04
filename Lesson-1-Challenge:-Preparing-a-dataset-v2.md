@@ -304,8 +304,7 @@ For comparison I added the post-married people.  Just from seeing you can tell t
 I would expect these variables to be related.  What would be really interesting as a predictor of rent is to see how many properties have some combination of the above.  What makes these variables different is that mortgage is the monthly payment of the first, which doesn't tell us how many properties have a first.  The variable "debt" however, can tell us, since a home equity line of credit can be a first, and the presence of a second presumes a first.  
 
 ```python
-fig = plt.figure(figsize=(20,30))
-fig.subplots_adjust(hspace=1.7)
+fig = plt.figure(figsize=(20,40))
 a1 = fig.add_subplot(10,2,1)
 plt.hist(df['hc_mortgage_mean'].dropna(), bins = 50)
 plt.xlabel('Mortgage Cost per Month')
@@ -339,7 +338,7 @@ a8 = fig.add_subplot(10,2,8)
 plt.boxplot(df['home_equity_second_mortgage'].dropna())
 ```
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_mortgage_combined.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_mortgage_combined_v3.png)
 
 The number of seconds and home equities is very low.  These features are not rich enough to provide us much correlation with debt, although it may correlate with the extreme outliers of rent.  We will not consider these features.
 
