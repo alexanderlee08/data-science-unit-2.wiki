@@ -251,7 +251,7 @@ plt.ylabel('#')
 a8 = fig.add_subplot(828)
 plt.boxplot(df['married_snp'].dropna())
 ```
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_married_combined_v2.png)
 
 Not surprisingly most of the couples are married with a low number of divorces, separations.  (I ignored married but separated to avoid counting couples twice).  From these charts, it looks like it makes sense to combined separated and divorced into the same feature, especially since they have the same distribution.
 
