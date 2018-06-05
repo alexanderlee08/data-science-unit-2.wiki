@@ -466,7 +466,7 @@ We are going to apply a logarithm to normalize this curve.
 df['log_hi'] = np.log(df['hi_mean'])
 ```
 
-## Independent Variable 14: State
+## Independent Variable 14: State/Region
 
 This is the last variable I look at.  It's categorical so I correlate it with rent.  First I show it as a barplot so we get a sense that some states are very different in income.  I then show it as a boxplot so we can see that the means are around the same area, more or less.  Since 50 states are too many to comfortably show in single graph, let's group it by region.
 
@@ -515,7 +515,7 @@ stats.f_oneway(df['rent_mean'].dropna(), df[df['far_north'] == 1]['rent_mean'].d
 F_onewayResult(statistic=750.6351141008367, pvalue=0.0)
 ```
 
-There appears to be no relationship between the regions and the rent.
+There appears to be no relationship between the regions and the rent, so we will throw this feature out.
 
 ## Assessing and discarding features
 
