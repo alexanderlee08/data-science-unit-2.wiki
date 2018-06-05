@@ -492,9 +492,9 @@ g = g.map(sns.boxplot, "region", "value", palette=sns.cubehelix_palette(2))
 plt.show()
 ```
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_mean_by_region.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_region.png)
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_by_region.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_region.png)
 
 Perhaps interestingly, the mean of the boxplots shows that the regions are within the mean of rent. This is perhaps not surprising. 
 
