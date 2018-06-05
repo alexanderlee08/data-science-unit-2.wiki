@@ -435,6 +435,12 @@ plt.boxplot(df['hs_degree'].dropna())
 
 High school degrees seem skewed to one side.  Most places have them.  Rent however, is also skewed so there may be a correlation.  In a more detailed study it may be more interesting to split rent as below mean, and above mean and see if there's any correlation with high school degrees there.
 
+To repair the skew, we are going to square root all the values.
+
+```python
+df['sqrt_hs'] = np.sqrt(df['hs_degree'])
+```
+
 ## Independent Variable 13: Income
 
 I would also expect this feature to be skewed as well.  There should be a strong correlation between this and rent, as income limits the amount of rent that can be had.
@@ -453,6 +459,12 @@ plt.boxplot(df['hi_mean'].dropna())
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_hist_monthly_income_v2.png)
 
 Rent seems very tied to income since low income limits rent.  But how whether income can predict rent is a different matter.
+
+We are going to apply a logarithm to normalize this curve.
+
+```python
+df['log_hi'] = np.log(df['hi_mean'])
+```
 
 ## Independent Variable 14: State
 
@@ -525,6 +537,23 @@ Ttest_indResult(statistic=-2.055405277838014, pvalue=0.04493340006780289)
 
 Given this somewhat low p-value I think it's a good target to compare for all the other variables.
 
+We can also do an anova test.  One way to test for this is to group the states into regions.
+
+```python
+df['far_north'] = np.where((df['state_ab'].isin(['AK'])), 1, 0)
+df['northwest'] = np.where((df['state_ab'].isin(['CA', 'CO', 'ID', 'MT', 'ND', 'NE', 'NV', 'OR', 'SD', 'UT', 'WA', 'WY'])), 1, 0)
+df['southwest'] = np.where((df['state_ab'].isin(['AZ', 'CA', 'NM', 'NV', 'OK', 'TX'])), 1, 0)
+df['southeast'] = np.where((df['state_ab'].isin(['AL', 'AR', 'DE', 'FL', 'GA', 'IL', 'KS', 'KY', 'LA', 'MD', 'MO', 'NC', 'OK', 'SC', 'TN', 'TX'])), 1, 0)
+df['northeast'] = np.where((df['state_ab'].isin(['CT', 'IA', 'IL', 'IN', 'KS', 'MA', 'ME', 'MI', 'MN', 'MO', 'ND', 'NH', 'NJ', 'NY', 'OH', 'PA', 'RI', 'SD', 'VA', 'VT', 'WI', 'WV'])), 1, 0)
+
+stats.f_oneway(df['rent_mean'].dropna(), df[df['far_north'] == 1]['rent_mean'].dropna(), df[df['northwest'] == 1]['rent_mean'].dropna(), df[df['southwest'] == 1]['rent_mean'].dropna(), df[df['southeast'] == 1]['rent_mean'].dropna(), df[df['northeast'] == 1]['rent_mean'].dropna())
+
+#results
+F_onewayResult(statistic=750.6351141008367, pvalue=0.0)
+```
+
+There appears to be no relationship between the regions and the rent.
+
 ## Assessing and discarding features
 
 To start let's first add all the features we want to look at, discarding the ones we've discussed to discard along the way.  The correlations that I expect to occur will be with first mortgage mean, income.
@@ -540,7 +569,7 @@ print(stats.ttest_ind(df_features['rent_mean'], df_features))
 Ttest_indResult(statistic=array([   0.    , -451.54853528, 473.51531845, 473.735969, 473.85561039,  473.65095777, -147.80076571, 473.68143378, 473.87437459, -147.80076571, 473.67151529, 456.1687573 ]), pvalue=array([1., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0., 0.]))
 ```
 
-It looks like there are no correlations here.
+It looks like there are no valid p-values here.
 
 So arranging the mean of rent is the only way to make use of state as an indicator of rent.
 
@@ -548,8 +577,7 @@ That's really interesting.  It suggests that arranging rent by state is actually
 
 So in terms of preparing the features for this model, there appears still needs to be more work done unless we want to guess by state.  My guesses for selective features all were off except for doing it by state, and that's obviously directly related to rent since its a value derived from values that it's supposed to be correlated to.
 
-PS:
-(However since this part of a course meant for me to show off that I can do the coding here is the coding for a heatmap:
+Prediction however, can be done through linear correlation.  We can show the correlation of the features with a heatmap.
 
 ```python
 corrmat = df_features.corr()
