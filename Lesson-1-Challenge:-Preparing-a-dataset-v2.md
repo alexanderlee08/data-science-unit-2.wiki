@@ -468,48 +468,7 @@ df['log_hi'] = np.log(df['hi_mean'])
 
 ## Independent Variable 14: State
 
-This is the last variable I look at.  It's categorical so I correlate it with rent.  First I show it as a barplot so we get a sense that some states are very different in income.  I then show it as a boxplot so we can see that the means are around the same area, more or less.
-
-```python
-plt.figure(figsize=(10,8))
-df_long = df[['state_ab', 'rent_mean']]
-df_long = pd.melt(df_long, id_vars=['state_ab'])
-
-g = sns.FacetGrid(df_long, col="variable", size=20, aspect=1)
-g = g.map(sns.barplot, "state_ab", "value", palette=sns.cubehelix_palette(8))
-plt.show()
-
-g = sns.FacetGrid(df_long, col="variable", size=20, aspect=1)
-g = g.map(sns.boxplot, "state_ab", "value", palette=sns.cubehelix_palette(2))
-plt.show()
-```
-
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_state.png)
-
-As expected, there are states that have a very high income.
-
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_state.png)
-
-Perhaps interestingly, the mean of the boxplots shows that the states within the first standard deviation are within $500 - $1500 of rent a month.  Since the mean of rent is close to $1000, this is perhaps not surprising.  What we can do is get the mean of each state, and then see if that matches the mean of rent.  If that's true and if mean variance is close to the variance of rent, this could give us an additional feature, although there is already a stateid feature in the original data.
-
-Since this feature is difficult for me to calculate in a heat map, let's first see if the distribution of the mean of the states correlates well with the mean of rent.
-
-#Feature Assessment
-
-The first feature we will assess will be the mean rent by state.  To do this we can take a look at their boxplots and at their mean and variance.
-
-From just eyeballing the boxplot above, I would assume that the mean of all the state means would also be close to the mean of all the rent.  We will look at their variance and then run an appropriate t-test to see if using state is a good measure of rent.
-
-```python
-df_state_rent = df.groupby('state')['rent_mean'].mean()
-print(np.mean(df_state_rent))
-print(np.mean(df['rent_mean']))
-#results
-984.887106755393
-1054.8334637121447
-```
-
-So it looks like the results are within 6-7% of each other.  That's fairly promising.  We already know from the barplots however, that the actual variance of the states is wide.  So using only the mean of the states means that we are going to miss out on the outliers of rent.  Since 50 states is hard to see on a plot, we can show them by region.
+This is the last variable I look at.  It's categorical so I correlate it with rent.  First I show it as a barplot so we get a sense that some states are very different in income.  I then show it as a boxplot so we can see that the means are around the same area, more or less.  Since 50 states are too many to comfortably show in single graph, let's group it by region.
 
 ```python
 df['far_north'] = np.where((df['state_ab'].isin(['AK'])), 1, 0)
@@ -537,22 +496,17 @@ plt.show()
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_by_region.png)
 
-As expected the outliers are all missing, although their standard deviations look right.  How does this compare with a t-test and the variation?  I would expect the variation for the rent means to be quite high compared to the variation for the states.
+Perhaps interestingly, the mean of the boxplots shows that the regions are within the mean of rent. This is perhaps not surprising. 
 
-```python
-print(np.var(df_state_rent))
-print(np.var(df['rent_mean']))
-print(stats.ttest_ind(df_state_rent, df['rent_mean'].dropna(), equal_var=False))
+Since this feature is difficult for me to calculate in a heat map, let's first see if the distribution of the mean of the regions correlates well with the mean of rent.
 
-#result
-58809.609957398185
-190582.8012043679
-Ttest_indResult(statistic=-2.055405277838014, pvalue=0.04493340006780289)
-```
+#Feature Assessment
 
-Given this somewhat low p-value I think it's a good target to compare for all the other variables.
+The first feature we will assess will be the mean rent by region.  To do this we can take a look at their boxplots and at their mean and variance.
 
-We can also do an anova test.  One way to test for this is to group the states into regions.
+From just eyeballing the boxplot above, I would assume that the mean of all the state means would also be close to the mean of all the rent. 
+
+We can also do an anova test since there is more than one region to compare with rent. 
 
 ```python
 stats.f_oneway(df['rent_mean'].dropna(), df[df['far_north'] == 1]['rent_mean'].dropna(), df[df['northwest'] == 1]['rent_mean'].dropna(), df[df['southwest'] == 1]['rent_mean'].dropna(), df[df['southeast'] == 1]['rent_mean'].dropna(), df[df['northeast'] == 1]['rent_mean'].dropna())
@@ -580,9 +534,9 @@ Ttest_indResult(statistic=array([   0.    , -451.54853528, 473.51531845, 473.735
 
 It looks like there are no valid p-values here.
 
-So arranging the mean of rent is the only way to make use of state as an indicator of rent.
+So arranging the mean of rent is the only way to make use of region as an indicator of rent.
 
-That's really interesting.  It suggests that arranging rent by state is actually only viable because the mean of rent is really just arranged by the place, as indicated in the documents.  So that suggests that carving up the mean into chunks geographically is random (independent) of any other variables.  It only then, makes sense in terms of politics and how the different segregations of state by industry and history are only good because the laws in states are different, making the borders of states rational.  Sometimes we forget that rational is not the same as natural.  Natural might be how people's height differ, or how prices of products distribute in a natural fashion (I am guessing).  But there isn't otherwise a relationship between the mean rent (which is really filtered by state and any other "random" processes by which rent is decided).  Whatever processes which helped determine rent certainly isn't regular enough in influence across the geography of the United States to register as even correlating much with how rent is effected in terms of the divisions of first place and then state.  Obviously whatever effects cutting places into states did not alter very strongly the distributions of rent gathered by place and gathered by state so that there still appeared a p-variance of .044...
+That's really interesting.  It suggests that arranging rent by state is actually only viable because the mean of rent is really just arranged by the place, as indicated in the documents.  So that suggests that carving up the mean into chunks geographically is random (independent) of any other variables.  It only then, makes sense in terms of politics and how the different segregations of state by industry and history are only good because the laws in states are different, making the borders of states rational to those borders.  Sometimes we forget that rational is not the same as natural.  Natural might be how people's height differ, or how prices of products distribute in a natural fashion.  But there isn't otherwise a relationship between the mean rent (which is really filtered by state and any other "arbitrary" processes by which rent is decided).  Whatever processes which helped determine rent certainly isn't regular enough in influence across the geography of the United States to register as even correlating much with how rent is effected in terms of the divisions of first place and then state.  Obviously whatever effects cutting places into states did not alter very strongly the distributions of rent gathered by place and gathered by state so that there still appeared a p-value of .044 when compared to each state.  By region, there is no p-value.
 
 So in terms of preparing the features for this model, there appears still needs to be more work done unless we want to guess by state.  My guesses for selective features all were off except for doing it by state, and that's obviously directly related to rent since its a value derived from values that it's supposed to be correlated to.
 
@@ -643,6 +597,6 @@ married               -0.345628          0.233927  1.000000  0.380508
 age_mean               0.122237          0.075868  0.380508  1.000000 
 ```
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_heatmap.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_heatmap_v2.png)
 
-Apparently correlation values don't matter when there is no relationship between the models... of course correlation is directly related to the regression line -- and lines can be drawn anywhere.  So doing a t-test is important since the curve of the distribution means more than a scatter plot of many values that are arbitrary to each other.)
+For the exercise we want to choose 5 features which give the most correlation.  These five would be household income, mortgage mean, debt free property, home equity loan and individuals who are no longer couples.  The correlation for all 5 are above the absolute value of 0.4.
