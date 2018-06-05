@@ -494,7 +494,7 @@ plt.show()
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_region.png)
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_region.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_region.png)
 
 Perhaps interestingly, the mean of the boxplots shows that the regions are within the mean of rent. This is perhaps not surprising. 
 
