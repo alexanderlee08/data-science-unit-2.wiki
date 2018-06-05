@@ -509,18 +509,33 @@ print(np.mean(df['rent_mean']))
 1054.8334637121447
 ```
 
-So it looks like the results are within 6-7% of each other.  That's fairly promising.  We already know from the barplots however, that the actual variance of the states is wide.  So using only the mean of the states means that we are going to miss out on the outliers of rent.  A boxplot will show this.
+So it looks like the results are within 6-7% of each other.  That's fairly promising.  We already know from the barplots however, that the actual variance of the states is wide.  So using only the mean of the states means that we are going to miss out on the outliers of rent.  Since 50 states is hard to see on a plot, we can show them by region.
 
 ```python
-fig = plt.figure(figsize=(10,8))
-a1 = fig.add_subplot(111)
-data_equity = [df_state_rent.dropna(), df['rent_mean'].dropna()]
-plt.boxplot(data_equity)
-plt.xlabel('Comparison of Rent Mean with Rent Mean by State')
-plt.setp(a1, xticklabels=['Rent Mean by State', 'Rent Mean'])
+df['far_north'] = np.where((df['state_ab'].isin(['AK'])), 1, 0)
+df['northwest'] = np.where((df['state_ab'].isin(['CA', 'CO', 'ID', 'MT', 'ND', 'NE', 'NV', 'OR', 'SD', 'UT', 'WA', 'WY'])), 1, 0)
+df['southwest'] = np.where((df['state_ab'].isin(['AZ', 'CA', 'NM', 'NV', 'OK', 'TX'])), 1, 0)
+df['southeast'] = np.where((df['state_ab'].isin(['AL', 'AR', 'DE', 'FL', 'GA', 'IL', 'KS', 'KY', 'LA', 'MD', 'MO', 'NC', 'OK', 'SC', 'TN', 'TX'])), 1, 0)
+df['northeast'] = np.where((df['state_ab'].isin(['CT', 'IA', 'IL', 'IN', 'KS', 'MA', 'ME', 'MI', 'MN', 'MO', 'ND', 'NH', 'NJ', 'NY', 'OH', 'PA', 'RI', 'SD', 'VA', 'VT', 'WI', 'WV'])), 1, 0)
+
+df['region'] = np.where((df['far_north'] == 1), "far_north", np.where((df['northwest'] ==1), "northwest", np.where((df['southwest'] == 1), "southwest", np.where((df['southeast'] == 1), "southeast", np.where((df['northeast'] == 1), "northeast", "DC")))))
+
+plt.figure(figsize=(5,5))
+df_long = df[['region', 'rent_mean']]
+df_long = pd.melt(df_long, id_vars=['region'])
+
+g = sns.FacetGrid(df_long, col="variable", size=10, aspect=1)
+g = g.map(sns.barplot, "region", "value", palette=sns.cubehelix_palette(8))
+plt.show()
+
+g = sns.FacetGrid(df_long, col="variable", size=10, aspect=1)
+g = g.map(sns.boxplot, "region", "value", palette=sns.cubehelix_palette(2))
+plt.show()
 ```
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_by_states.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_barplot_mean_by_region.png)
+
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/lesson1_challenge_boxplot_mean_by_region.png)
 
 As expected the outliers are all missing, although their standard deviations look right.  How does this compare with a t-test and the variation?  I would expect the variation for the rent means to be quite high compared to the variation for the states.
 
@@ -540,12 +555,6 @@ Given this somewhat low p-value I think it's a good target to compare for all th
 We can also do an anova test.  One way to test for this is to group the states into regions.
 
 ```python
-df['far_north'] = np.where((df['state_ab'].isin(['AK'])), 1, 0)
-df['northwest'] = np.where((df['state_ab'].isin(['CA', 'CO', 'ID', 'MT', 'ND', 'NE', 'NV', 'OR', 'SD', 'UT', 'WA', 'WY'])), 1, 0)
-df['southwest'] = np.where((df['state_ab'].isin(['AZ', 'CA', 'NM', 'NV', 'OK', 'TX'])), 1, 0)
-df['southeast'] = np.where((df['state_ab'].isin(['AL', 'AR', 'DE', 'FL', 'GA', 'IL', 'KS', 'KY', 'LA', 'MD', 'MO', 'NC', 'OK', 'SC', 'TN', 'TX'])), 1, 0)
-df['northeast'] = np.where((df['state_ab'].isin(['CT', 'IA', 'IL', 'IN', 'KS', 'MA', 'ME', 'MI', 'MN', 'MO', 'ND', 'NH', 'NJ', 'NY', 'OH', 'PA', 'RI', 'SD', 'VA', 'VT', 'WI', 'WV'])), 1, 0)
-
 stats.f_oneway(df['rent_mean'].dropna(), df[df['far_north'] == 1]['rent_mean'].dropna(), df[df['northwest'] == 1]['rent_mean'].dropna(), df[df['southwest'] == 1]['rent_mean'].dropna(), df[df['southeast'] == 1]['rent_mean'].dropna(), df[df['northeast'] == 1]['rent_mean'].dropna())
 
 #results
