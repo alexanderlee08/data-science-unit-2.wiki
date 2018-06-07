@@ -515,7 +515,7 @@ stats.f_oneway(df['rent_mean'].dropna(), df[df['far_north'] == 1]['rent_mean'].d
 F_onewayResult(statistic=750.6351141008367, pvalue=0.0)
 ```
 
-There appears to be no relationship between the regions and the rent, so we will throw this feature out.
+There appears a strong relationship between the regions and the rent, so we will keep this feature.  Additionally, since northwest and far_north appear to have higher values, if we were continuing beyond this exercise, we could create an additional feature that only showed northwest and far_nothing as one type.  From that feature we could run a t-test to see if it is a stronger feature alone.
 
 ## Assessing and discarding features
 
