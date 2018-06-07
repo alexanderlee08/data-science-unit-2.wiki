@@ -134,7 +134,7 @@ at mean + two standard deviations: *Number of mislabeled points out of a total 1
 
 The good classifier seems to work much better than the bad one.  Is this done on purpose with data that is made easier to be processed for naive bayes based on the label?  I would imagine so.
 
-### Testing with IMDB
+### Testing with IMDB and Yelp
 
 I read the data, set it up for processing and then run 
 
