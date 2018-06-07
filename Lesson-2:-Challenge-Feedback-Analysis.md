@@ -20,24 +20,20 @@ df.columns = ['message', 'good']
 df['message'] = df['message'].str.lower()
 ```
 
-I decided to make two filters, one for words appearing under the bad label and one for words appearing under the good label.
+The next steps is to make the filter.
 
 ```python
-bad = list()
 good = list()
 
 #Since the data contains characters that are not words, I remove those.  This includes ellipses and non-letters.
 df['message'] = df['message'].str.replace('\.\.\.', ' ')
 df['message'] = df['message'].apply(lambda x: re.sub(r'[^a-zA-Z ]', '', x))
 df[df['good'] == 1]['message'].str.split().apply(good.extend)
-df[df['good'] == 0]['message'].str.split().apply(bad.extend)
 
 #Here we count how many of each word appears and create a dictionary containing the number of appearances per word.
 goodnumber = Counter(good)
 goodfilter = list()
 
-badnumber = Counter(bad)
-badfilter = list()
 ```
 
 Now I am ready to create the training set.  However, since my number of good words contains words that have appeared only once I don't want to label all those instances as good.  I decided to calculate the mean of the word appearances and then discard half the set.
@@ -62,20 +58,15 @@ print(np.std(goodlist))
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/challenge2_good_hist_v2.png)
 
-There are two options here.  I can take the mean, or I can go for a smaller set and take the mean + one standard deviation.  I will try first the mean and then the mean + one standard deviation.  I will do the same for the bad words and compare their results.
+There are two options here.  I can take the mean, or I can go for a smaller set and take the mean + one standard deviation.  I will try first the mean and then the mean + one standard deviation.  
 
-First I will walk you through how I calculate the model for the words.  The following code filters out all occurrences less than the mean (which in both cases is less than 4.5).
+First I will walk you through how I calculate the model for the words.  The following code filters out all occurrences less than the mean (which less than 4.5).
 
 ```python
 for key, value in goodnumber.items():
     if value > 4:
         if (key not in goodfilter):
             goodfilter.append(key)
-
-for key, value in badnumber.items():
-    if value > 4:
-        if (key not in badfilter):
-            badfilter.append(key)
 ```
 
 Next I add the spaces to the words so as to avoid selecting parts of words.  Then I set up the heatmap following the guided exercise.
@@ -117,22 +108,7 @@ When I try again with the mean + a standard deviation (rounded up to 19) the res
 
 *Number of mislabeled points out of a total 1000 points : 0*
 
-So it seemed the 3 was case by overfitting.  The pertinent information was contained in the higher occurring words.
-
-I decide to do the same for bad.
-
-The process is the same.  The heatmap looks very similar:
-
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/challenge2_bad_heatmap.png)
-
-at mean: *Number of mislabeled points out of a total 1000 points : 5*
-at mean + one standard deviation: *Number of mislabeled points out of a total 1000 points : 354*
-
-Out of curiousity, for good, I decide to try two standard deviations.
-
-at mean + two standard deviations: *Number of mislabeled points out of a total 1000 points : 0*
-
-The good classifier seems to work much better than the bad one.  Is this done on purpose with data that is made easier to be processed for naive bayes based on the label?  I would imagine so.
+So it seemed the 3 cases was cased by overfitting for good.  The pertinent information was contained in the higher occurring words.
 
 ### Testing with IMDB and Yelp
 
