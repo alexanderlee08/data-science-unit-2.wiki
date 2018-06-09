@@ -60,5 +60,3 @@ This is .27 = 198 / 747
 
 Specificity (percentage of correctedly unselected) = (Correctly unselected) / (Total unselected)
 This is 99% = 4770 / 4825
-
-(1 - .27) = incorrectly selected % = 549
