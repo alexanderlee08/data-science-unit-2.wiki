@@ -72,11 +72,13 @@ print(df.shape[0])
 ft = df.shape[0] // cv
 print(ft)
 for index in range(cv):
-    sampledata = df.sample(n = ft)
+    for index in range(cv):
+    dfsample = df[goodfilter + ['allcaps']].sample(n = ft)
+    sampletarget = dfsample['good']
     bnb = BernoulliNB()
-    bnb.fit(data, target)
-    y_pred = bnb.predict(data)
-    print("Number of mislabeled points out of a total {} points : {}".format(data.shape[0], (target != y_pred).sum()))
+    bnb.fit(dfsample, sampletarget)
+    y_pred = bnb.predict(dfsample)
+    print("Number of mislabeled points out of a total {} points : {}".format(dfsample.shape[0], (sampletarget != y_pred).sum()))
 
 #results
 #1000
@@ -98,3 +100,7 @@ confusion_matrix(target, y_pred)
 #array([[948,   0], [  0,  52]])
 
 ```
+
+I could use a different data set to answer these questions.
+
+I will pick the one from yelp.
