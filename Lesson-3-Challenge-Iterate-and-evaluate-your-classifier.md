@@ -1,8 +1,8 @@
-I really can't improve.
+I really can't improve unless I make the sample size smaller or the word filter stricter, or looser.
 
 I did testing here already: https://github.com/alexanderlee08/data-science-unit-2/wiki/Lesson-3-Drill-Notes-In-Sample-evaluation-and-cross-validation
 
-The code is pasted below, with a keyword filter at mean + one standard deviation and 10 sample folds just like the example from the lesson.
+The original code is pasted below, with a keyword filter at mean + one standard deviation and 10 sample folds just like the example from the lesson.
 
 ```python
 get_ipython().run_line_magic('matplotlib', 'inline')
@@ -104,3 +104,42 @@ confusion_matrix(target, y_pred)
 I could use a different data set to answer these questions.
 
 I will pick the one from yelp.
+
+One from yelp might have a different standard deviation and mean threshold.
+
+```python
+goodlist = list(goodnumber.values())
+print(np.mean(goodlist))
+print(np.std(goodlist))
+
+#results:
+4.164763458401305
+14.61045899541179
+```
+
+It looks like the filter will be set at 19 again. At 19 using the entire sample set, I have 0 errors.  At a fold value of 15, I have a sample set of 66 items but the error is still pretty low.:
+
+Number of mislabeled points out of a total 66 points : 1
+Number of mislabeled points out of a total 66 points : 1
+Number of mislabeled points out of a total 66 points : 1
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 3
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 1
+Number of mislabeled points out of a total 66 points : 1
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 2
+Number of mislabeled points out of a total 66 points : 1
+
+### Do any of your classifiers seem to overfit?
+I know from when I originally made the good filter, that allowing words that were at the mean overfit, because the errors went up.  So changing the threshold for how often a word needs to reappear seems really important in making sure overfit errors -- false negatives -- don't show up.
+
+### Which seem to perform the best? Why?
+The ones with a bigger sample size perform better.  The ones with less false negatives do better.
+
+### Which features seemed to be most impactful to performance?
+Unless I am misunderstanding, I have already answered this question.
