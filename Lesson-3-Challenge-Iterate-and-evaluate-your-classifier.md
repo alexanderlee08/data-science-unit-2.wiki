@@ -143,3 +143,4 @@ The ones with a bigger sample size perform better.  The ones with less false neg
 
 ### Which features seemed to be most impactful to performance?
 Unless I am misunderstanding, I have already answered this question.
+( check frequency of words in good, vs bad and choose words for the model based on this difference)
