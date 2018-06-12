@@ -14,7 +14,7 @@ import re
 from collections import Counter
 
 df = pd.read_csv("Google Drive/Python/amazon_cells_labelled.txt", delimiter= '\t', header=None)
-df.columns = ['message', 'good']
+df.columns = ['message', 'good_target']
 
 #To make things easier, I will make everything lower case.
 df['message'] = df['message'].str.lower()
@@ -28,7 +28,7 @@ good = list()
 #Since the data contains characters that are not words, I remove those.  This includes ellipses and non-letters.
 df['message'] = df['message'].str.replace('\.\.\.', ' ')
 df['message'] = df['message'].apply(lambda x: re.sub(r'[^a-zA-Z ]', '', x))
-df[df['good'] == 1]['message'].str.split().apply(good.extend)
+df[df['good_target'] == 1]['message'].str.split().apply(good.extend)
 
 #Here we count how many of each word appears and create a dictionary containing the number of appearances per word.
 goodnumber = Counter(good)
@@ -76,7 +76,7 @@ for key in goodfilter:
     df[str(key)] = df.message.str.contains(' ' + str(key) + ' ', case=False)
 
 df['allcaps'] = df.message.str.isupper()
-df['good'] = (df['good'] == 1)
+df['good_target'] = (df['good_target'] == 1)
 
 sns.heatmap(df.corr())
 ```
@@ -89,7 +89,7 @@ Now we can create the training set and the target and we can run the test.
 
 ```python
 data = df[goodfilter + ['allcaps']]
-target = df['good']
+target = df['good_target']
 
 from sklearn.naive_bayes import BernoulliNB
 
@@ -102,13 +102,16 @@ print("Number of mislabeled points out of a total {} points : {}".format(
 ))
 ```
 
-*Number of mislabeled points out of a total 1000 points : 3*
+*Number of mislabeled points out of a total 1000 points : 258*
 
 When I try again with the mean + a standard deviation (rounded up to 19) the result was
 
-*Number of mislabeled points out of a total 1000 points : 0*
+*Number of mislabeled points out of a total 1000 points : 305*
 
-So it seemed the 3 cases was cased by overfitting for good.  The pertinent information was contained in the higher occurring words.
+It looks like using the mean to throw out 50% of the occurrences is better.  Dropping the keyword count to 1 to fit the median actually improves the mislabeled points:
+
+*Number of mislabeled points out of a total 1000 points : 209*
+
 
 ### Testing with IMDB and Yelp
 
@@ -128,9 +131,9 @@ data = df3[gf2 + ['allcaps']]
 target = df3['good']
 ```
 
-When I run the classifier this is the result: *Number of mislabeled points out of a total 748 points : 0*
+When I run the classifier this is the result: *Number of mislabeled points out of a total 748 points : 141*
 
-When trying for yelp this is the result: *Number of mislabeled points out of a total 1000 points : 0*
+When trying for yelp this is the result: *Number of mislabeled points out of a total 1000 points : 194*
 
 
 
