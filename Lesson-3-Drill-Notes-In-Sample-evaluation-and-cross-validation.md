@@ -67,14 +67,31 @@ for x in range(folds):
     y_pred = bnb.predict(validation_test) 
     accuracy = (validation['good_target'] != y_pred).sum()
     print("Number of mislabeled points out of a total {} points : {}".format(validation_test.shape[0], accuracy))
+    cm = confusion_matrix(validation['good_target'], y_pred)
+    print("Specificity: {}".format(cm[0][1] / (cm[0][1] + cm[1][1])))
+    print("Sensitivity: {}".format(cm[0][0] / (cm[1][0] + cm[0][0])))
     fold_results.append(1 - accuracy / validation_test.shape[0])
 print(fold_results)
 ```
 
 results:
 Number of mislabeled points out of a total 200 points : 70
+Specificity: 0.3116883116883117
+Sensitivity: 0.6260162601626016
 Number of mislabeled points out of a total 200 points : 66
+Specificity: 0.2898550724637681
+Sensitivity: 0.648854961832061
 Number of mislabeled points out of a total 200 points : 63
+Specificity: 0.1728395061728395
+Sensitivity: 0.5882352941176471
 Number of mislabeled points out of a total 200 points : 58
+Specificity: 0.22988505747126436
+Sensitivity: 0.6637168141592921
 Number of mislabeled points out of a total 200 points : 63
+Specificity: 0.3625
+Sensitivity: 0.7166666666666667
 [0.65, 0.6699999999999999, 0.685, 0.71, 0.685]
+
+Sensitivity is the percentage of positives correctly identified, in our case 198/747 or 27%. This shows how good we are at catching positives, or how sensitive our model is to identifying positives.
+
+Specificity is just the opposite, the percentage of negatives correctly identified, 4770/4825 or 99%.
