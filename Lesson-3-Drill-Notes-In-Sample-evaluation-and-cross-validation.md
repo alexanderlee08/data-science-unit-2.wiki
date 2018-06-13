@@ -65,8 +65,9 @@ for x in range(folds):
     validation_test = validation[goodfilter + ['allcaps']]
     bnb.fit(training_test, training['good_target'])
     y_pred = bnb.predict(validation_test) 
-    print("Number of mislabeled points out of a total {} points : {}".format(validation_test.shape[0], (validation['good_target'] != y_pred).sum()))
-    fold_results.append(1 - 70/200)
+    accuracy = (validation['good_target'] != y_pred).sum()
+    print("Number of mislabeled points out of a total {} points : {}".format(validation_test.shape[0], accuracy))
+    fold_results.append(1 - accuracy / validation_test.shape[0])
 print(fold_results)
 ```
 
@@ -76,4 +77,4 @@ Number of mislabeled points out of a total 200 points : 66
 Number of mislabeled points out of a total 200 points : 63
 Number of mislabeled points out of a total 200 points : 58
 Number of mislabeled points out of a total 200 points : 63
-[0.65, 0.65, 0.65, 0.65, 0.65]
+[0.65, 0.6699999999999999, 0.685, 0.71, 0.685]
