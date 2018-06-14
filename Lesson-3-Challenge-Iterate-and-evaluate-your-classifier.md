@@ -82,8 +82,8 @@ for cut in range(1, threshold):
     master_false_negative.append(false_negative)
     master_true_positive.append(true_positive)
     master_true_negative.append(true_negative)
-````
-At this point the results are:
+
+#At this point the results are:
 Words collected in filter 1109
 Threshold is 1
 Number of mislabeled points out of a total 200 points : 77
@@ -316,9 +316,6 @@ Number of mislabeled points out of a total 200 points : 81
 Number of mislabeled points out of a total 200 points : 67
 Number of mislabeled points out of a total 200 points : 74
 
-Continuing on to generate the chart:
-
-```python
 #since fold results contain all iterations of accuracy, we want the mean of each 5, since we take 5 folds for each threshold.
 fold_results_mean = [sum(fold_results[i:i+5])/5.0 for i in range(0,len(fold_results),5)]
 
