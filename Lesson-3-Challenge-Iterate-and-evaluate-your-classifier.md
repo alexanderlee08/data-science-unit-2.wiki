@@ -334,11 +334,16 @@ plt.show()
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20plt.png)
 
 ### Do any of your classifiers seem to overfit?
-Many of them seem overfit.
+Many of them seem overfit.  In fact, all threshold at 3 seems over fit.  When I run the same process as above on the data from yelp it appears that the threshold should be at 2, although for imdb the threshold should be at 3.
+'
+Yelp:
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20yelp.png)
+
+IMDB:
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20plt%20imdb.png)
 
 ### Which seem to perform the best? Why?
-The ones with a bigger sample size perform better.  The ones with less false negatives do better.
+2-3 or three seems to, according to the charts.  It seems like this provides enough data that is relevant without over selecting.
 
 ### Which features seemed to be most impactful to performance?
-Unless I am misunderstanding, I have already answered this question.
-( check frequency of words in good, vs bad and choose words for the model based on this difference)
+Shuffling the data seems to take the longest, as I have written it out using modulus.  Creating and validating the model also seems to take a long time.
