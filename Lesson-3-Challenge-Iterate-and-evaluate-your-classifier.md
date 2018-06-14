@@ -1,8 +1,6 @@
-I really can't improve unless I make the sample size smaller or the word filter stricter, or looser.
+Since this exercise is meant to try and find the best fit for the data and I built a filter that can easily change the threshold for what is to be included to construct the filter, I figured the best way to find the best threshold to avoid overfitting is to chart all possible thresholds from the median (which was a threshold of 1) to the mean plus one standard deviation.  However, since I charted the accuracy from one standard deviation and it looks like the accuracy was going up, I decided to use the mean plus two standard deviations.
 
-I did testing here already: https://github.com/alexanderlee08/data-science-unit-2/wiki/Lesson-3-Drill-Notes-In-Sample-evaluation-and-cross-validation
-
-The original code is pasted below, with a keyword filter at mean + one standard deviation and 10 sample folds just like the example from the lesson.
+What I would expect to find would be that the accuracy would go down as too many words were eliminated.
 
 ```python
 get_ipython().run_line_magic('matplotlib', 'inline')
@@ -13,130 +11,333 @@ import sklearn
 import matplotlib.pyplot as plt
 import seaborn as sns
 import re
-from collections import Counter
+from sklearn.naive_bayes import BernoulliNB
+from sklearn.metrics import confusion_matrix
 
+#df = pd.read_csv("Google Drive/Python/imdb_labelled.txt", delimiter= '\t', header=None)
+#df = pd.read_csv("Google Drive/Python/yelp_labelled.txt", delimiter= '\t', header=None)
 df = pd.read_csv("Google Drive/Python/amazon_cells_labelled.txt", delimiter= '\t', header=None)
-df.columns = ['message', 'good']
+df.columns = ['message', 'good_target']
 
 #To make things easier, I will make everything lower case.
 df['message'] = df['message'].str.lower()
-
 good = list()
 
 #Since the data contains characters that are not words, I remove those.  This includes ellipses and non-letters.
 df['message'] = df['message'].str.replace('\.\.\.', ' ')
 df['message'] = df['message'].apply(lambda x: re.sub(r'[^a-zA-Z ]', '', x))
-df[df['good'] == 1]['message'].str.split().apply(good.extend)
+df[df['good_target'] == 1]['message'].str.split().apply(good.extend)
 
 #Here we count how many of each word appears and create a dictionary containing the number of appearances per word.
 goodnumber = Counter(good)
 goodfilter = list()
 
-for key, value in goodnumber.items():
-    if value > 19:
-        if (key not in goodfilter):
-            goodfilter.append(key)
+threshold = 34
+master_false_positive = []
+master_false_negative = []
+master_true_positive = []
+master_true_negative = []
+fold_results = []
 
-for key in goodfilter:
-    df[str(key)] = df.message.str.contains(' ' + str(key) + ' ', case=False)
+for cut in range(1, threshold):
+    goodfilter = list()
+    for key, value in goodnumber.items():
+        if value >= cut:
+            if (key not in goodfilter):
+                goodfilter.append(key)
     
-df['allcaps'] = df.message.str.isupper()
-df['good'] = (df['good'] == 1)
+    print("Words collected in filter " + str(len(goodfilter)))
+    for key in goodfilter:
+        df[str(key)] = df.message.str.contains(' ' + str(key) + ' ', case=False)
+    
+    df['allcaps'] = df.message.str.isupper()
+    df['good_target'] = (df['good_target'] == 1)
+    false_positive = []
+    false_negative = []
+    true_positive = []
+    true_negative = []
+    folds = 5
+    print("Threshold is " + str(cut))
+    for x in range(folds):
+        df_shuffle = df.sample(frac=1)
+        training = df_shuffle[df_shuffle.index % folds != x]
+        validation = df_shuffle[df_shuffle.index % folds == x]
+        bnb = BernoulliNB()
+        training_test = training[goodfilter + ['allcaps']]
+        validation_test = validation[goodfilter + ['allcaps']]
+        bnb.fit(training_test, training['good_target'])
+        y_pred = bnb.predict(validation_test) 
+        accuracy = (validation['good_target'] != y_pred).sum()
+        print("Number of mislabeled points out of a total {} points : {}".format(validation_test.shape[0], accuracy))
+        cm = confusion_matrix(validation['good_target'], y_pred)
+        #print("Specificity: {}".format(cm[0][1] / (cm[0][1] + cm[1][1])))
+        #print("Sensitivity: {}".format(cm[0][0] / (cm[1][0] + cm[0][0])))
+        fold_results.append(1 - accuracy / validation_test.shape[0])
 
-data = df[goodfilter + ['allcaps']]
-target = df['good']
+        false_positive.append(cm[0][1])
+        false_negative.append(cm[0][1])
+        true_positive.append(cm[1][1])
+        true_negative.append(cm[0][0])
+    master_false_positive.append(false_positive)
+    master_false_negative.append(false_negative)
+    master_true_positive.append(true_positive)
+    master_true_negative.append(true_negative)
+````
+At this point the results are:
+Words collected in filter 1109
+Threshold is 1
+Number of mislabeled points out of a total 200 points : 77
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 66
+Words collected in filter 437
+Threshold is 2
+Number of mislabeled points out of a total 200 points : 70
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 58
+Number of mislabeled points out of a total 200 points : 63
+Words collected in filter 284
+Threshold is 3
+Number of mislabeled points out of a total 200 points : 68
+Number of mislabeled points out of a total 200 points : 62
+Number of mislabeled points out of a total 200 points : 65
+Number of mislabeled points out of a total 200 points : 58
+Number of mislabeled points out of a total 200 points : 64
+Words collected in filter 209
+Threshold is 4
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 65
+Number of mislabeled points out of a total 200 points : 60
+Number of mislabeled points out of a total 200 points : 63
+Words collected in filter 166
+Threshold is 5
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 68
+Words collected in filter 136
+Threshold is 6
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 68
+Words collected in filter 121
+Threshold is 7
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 60
+Number of mislabeled points out of a total 200 points : 70
+Words collected in filter 106
+Threshold is 8
+Number of mislabeled points out of a total 200 points : 68
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 59
+Number of mislabeled points out of a total 200 points : 70
+Words collected in filter 91
+Threshold is 9
+Number of mislabeled points out of a total 200 points : 69
+Number of mislabeled points out of a total 200 points : 69
+Number of mislabeled points out of a total 200 points : 68
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 69
+Words collected in filter 83
+Threshold is 10
+Number of mislabeled points out of a total 200 points : 67
+Number of mislabeled points out of a total 200 points : 69
+Number of mislabeled points out of a total 200 points : 68
+Number of mislabeled points out of a total 200 points : 60
+Number of mislabeled points out of a total 200 points : 71
+Words collected in filter 76
+Threshold is 11
+Number of mislabeled points out of a total 200 points : 65
+Number of mislabeled points out of a total 200 points : 70
+Number of mislabeled points out of a total 200 points : 70
+Number of mislabeled points out of a total 200 points : 60
+Number of mislabeled points out of a total 200 points : 72
+Words collected in filter 70
+Threshold is 12
+Number of mislabeled points out of a total 200 points : 64
+Number of mislabeled points out of a total 200 points : 69
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 71
+Words collected in filter 61
+Threshold is 13
+Number of mislabeled points out of a total 200 points : 65
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 68
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 71
+Words collected in filter 58
+Threshold is 14
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 74
+Number of mislabeled points out of a total 200 points : 69
+Number of mislabeled points out of a total 200 points : 62
+Number of mislabeled points out of a total 200 points : 70
+Words collected in filter 55
+Threshold is 15
+Number of mislabeled points out of a total 200 points : 68
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 68
+Words collected in filter 52
+Threshold is 16
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 79
+Number of mislabeled points out of a total 200 points : 62
+Number of mislabeled points out of a total 200 points : 74
+Words collected in filter 50
+Threshold is 17
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 80
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 74
+Words collected in filter 49
+Threshold is 18
+Number of mislabeled points out of a total 200 points : 66
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 80
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 74
+Words collected in filter 47
+Threshold is 19
+Number of mislabeled points out of a total 200 points : 64
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 80
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 70
+Words collected in filter 45
+Threshold is 20
+Number of mislabeled points out of a total 200 points : 67
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 73
+Words collected in filter 41
+Threshold is 21
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 65
+Number of mislabeled points out of a total 200 points : 73
+Words collected in filter 37
+Threshold is 22
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 62
+Number of mislabeled points out of a total 200 points : 75
+Words collected in filter 33
+Threshold is 23
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 77
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 75
+Words collected in filter 32
+Threshold is 24
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 77
+Number of mislabeled points out of a total 200 points : 61
+Number of mislabeled points out of a total 200 points : 72
+Words collected in filter 30
+Threshold is 25
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 77
+Number of mislabeled points out of a total 200 points : 62
+Number of mislabeled points out of a total 200 points : 71
+Words collected in filter 29
+Threshold is 26
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 59
+Number of mislabeled points out of a total 200 points : 72
+Words collected in filter 27
+Threshold is 27
+Number of mislabeled points out of a total 200 points : 72
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 76
+Words collected in filter 26
+Threshold is 28
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 74
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 76
+Words collected in filter 26
+Threshold is 29
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 74
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 76
+Words collected in filter 26
+Threshold is 30
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 74
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 76
+Words collected in filter 26
+Threshold is 31
+Number of mislabeled points out of a total 200 points : 71
+Number of mislabeled points out of a total 200 points : 73
+Number of mislabeled points out of a total 200 points : 74
+Number of mislabeled points out of a total 200 points : 63
+Number of mislabeled points out of a total 200 points : 76
+Words collected in filter 23
+Threshold is 32
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 75
+Number of mislabeled points out of a total 200 points : 64
+Number of mislabeled points out of a total 200 points : 75
+Words collected in filter 22
+Threshold is 33
+Number of mislabeled points out of a total 200 points : 76
+Number of mislabeled points out of a total 200 points : 74
+Number of mislabeled points out of a total 200 points : 81
+Number of mislabeled points out of a total 200 points : 67
+Number of mislabeled points out of a total 200 points : 74
 
-from sklearn.naive_bayes import BernoulliNB
-
-bnb = BernoulliNB()
-bnb.fit(data, target)
-y_pred = bnb.predict(data)
-print("Number of mislabeled points out of a total {} points : {}".format(
-    data.shape[0],
-    (target != y_pred).sum()
-))
-
-#results: Number of mislabeled points out of a total 1000 points : 0
-
-from sklearn.model_selection import cross_val_score
-cross_val_score(bnb, data, target, cv=10)
-
-#results: array([1., 1., 1., 1., 1., 1., 1., 1., 1., 1.])
-
-#Let's try to do a variable cv.  Let's say, CV as 3 first.
-
-cv = 10
-
-#number to sample is (number of samples in df)/(number of times to sample); let's call it ft for fold times.
-print(df.shape[0])
-ft = df.shape[0] // cv
-print(ft)
-for index in range(cv):
-    for index in range(cv):
-    dfsample = df[goodfilter + ['allcaps']].sample(n = ft)
-    sampletarget = dfsample['good']
-    bnb = BernoulliNB()
-    bnb.fit(dfsample, sampletarget)
-    y_pred = bnb.predict(dfsample)
-    print("Number of mislabeled points out of a total {} points : {}".format(dfsample.shape[0], (sampletarget != y_pred).sum()))
-
-#results
-#1000
-#100
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-#Number of mislabeled points out of a total 1000 points : 0
-
-from sklearn.metrics import confusion_matrix
-confusion_matrix(target, y_pred)
-
-#array([[948,   0], [  0,  52]])
-
-```
-
-I could use a different data set to answer these questions.
-
-I will pick the one from yelp.
-
-One from yelp might have a different standard deviation and mean threshold.
+Continuing on to generate the chart:
 
 ```python
-goodlist = list(goodnumber.values())
-print(np.mean(goodlist))
-print(np.std(goodlist))
+#since fold results contain all iterations of accuracy, we want the mean of each 5, since we take 5 folds for each threshold.
+fold_results_mean = [sum(fold_results[i:i+5])/5.0 for i in range(0,len(fold_results),5)]
 
-#results:
-4.164763458401305
-14.61045899541179
+from matplotlib.ticker import FixedFormatter
+
+plt.figure(figsize=(15,10))
+plt.plot(fold_results_mean)
+xax = plt.gca().get_xaxis()
+plt.gca().set_xticks(range(0, 33))
+xax.set_major_formatter(FixedFormatter(range(1, 35)))
+plt.ylabel('% accurate')
+plt.xlabel('threshold for cut off')
+plt.show()
 ```
 
-It looks like the filter will be set at 19 again. At 19 using the entire sample set, I have 0 errors.  At a fold value of 15, I have a sample set of 66 items but the error is still pretty low.:
-
-Number of mislabeled points out of a total 66 points : 1
-Number of mislabeled points out of a total 66 points : 1
-Number of mislabeled points out of a total 66 points : 1
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 3
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 1
-Number of mislabeled points out of a total 66 points : 1
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 2
-Number of mislabeled points out of a total 66 points : 1
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20plt.png)
 
 ### Do any of your classifiers seem to overfit?
-I know from when I originally made the good filter, that allowing words that were at the mean overfit, because the errors went up.  So changing the threshold for how often a word needs to reappear seems really important in making sure overfit errors -- false negatives -- don't show up.
+Many of them seem overfit.
 
 ### Which seem to perform the best? Why?
 The ones with a bigger sample size perform better.  The ones with less false negatives do better.
