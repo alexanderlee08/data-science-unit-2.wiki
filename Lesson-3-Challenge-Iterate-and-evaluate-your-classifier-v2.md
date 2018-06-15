@@ -285,6 +285,6 @@ plt.show()
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20pltv2.png)
 
-![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20spec%20and%20false_v2.png)
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson3%20Challenge%20spec%20and%20false_v3.png)
 
 From here it looks like there is no good point
