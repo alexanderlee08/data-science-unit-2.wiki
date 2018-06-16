@@ -396,6 +396,22 @@ Specificity: 0.7821782178217822
 When I run the model with words occurring more frequently or just as frequently in the bad label, this is the result:
 
 ```python
+Words collected in filter 276
+Threshold is 2.
+Number of mislabeled points out of a total 200 points : 77
+[[79 22]
+ [55 44]]
+Sensitivity: 0.4444444444444444
+Specificity: 0.7821782178217822
+```
+
+This is even worse!  In both cases, the additional modifications did worse at labeling what was to be good as the validation model had a sensitivity of 54% and a specificity of 88%.
+
+Perhaps our training set of 800 lines is too small to be effective, although a difference of 7 or 4 (70 vs 77 and 74) is not too bad, as we drop the number of words from 437 to 380 and then 276.
+
+If I combine both filters I get this:
+
+```python
 Words collected in filter 250
 Threshold is 2.
 Number of mislabeled points out of a total 200 points : 73
@@ -405,6 +421,43 @@ Sensitivity: 0.4444444444444444
 Specificity: 0.8217821782178217
 ```
 
-This is even worse!  In both cases, the additional modifications did worse at labeling what was to be good as the validation model had a sensitivity of 54% and a specificity of 88%.
+Interestingly, combing both increases the specificity but reduces sensitivity... but considering the number of words that are included at 250 that is almost half the number of words with an unaltered threshold of 2.
 
-Perhaps our training set of 800 lines is too small to be effective, although a difference of 3 or 4 (70 vs 73 and 74) is not too bad.
+Just for comparison, if I train the model on the entire dataset and then remove the common words the result that the sensitivity decreases and the specificity increases.
+
+```python
+Words collected in filter 380
+Threshold is 2.
+Number of mislabeled points out of a total 1000 points : 249
+[[447  53]
+ [196 304]]
+Sensitivity: 0.608
+Specificity: 0.894
+```
+When I only keep words that occur more often in the good filter, sensitivity decreases more but specificity increases.
+
+```python
+Words collected in filter 276
+Threshold is 2.
+Number of mislabeled points out of a total 1000 points : 273
+[[453  47]
+ [226 274]]
+Sensitivity: 0.548
+Specificity: 0.906
+```
+
+When I run both, sensitivity decreases further but specificity increases even more.
+
+```python
+Words collected in filter 250
+Threshold is 2.
+Number of mislabeled points out of a total 1000 points : 271
+[[461  39]
+ [232 268]]
+Sensitivity: 0.536
+Specificity: 0.922
+```
+It seems that we are not getting enough examples of the good label with less words when we consider the entire dataset.
+
+I would have to say that I think we need more data than 1000 or so lines.
+
