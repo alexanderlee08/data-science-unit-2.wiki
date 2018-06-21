@@ -53,5 +53,5 @@ rsquared 0.8971942610828956
 adjusted rsquared 0.8961505479974428
 ```
 
-No it is not that different as it is less than .00003 off.
+No it is not that different as it is less than .00003 off... although I am not sure why the pvalues now all drop to 0.  I guess that means that the newspaper feature is noise.
 
