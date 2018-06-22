@@ -192,4 +192,4 @@ for 99 R-squared PLSR: 0.8409180769307937
 plt.plot(rsquared)
 ```
 
-!()[https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson%205%20PLSR_component%20accuracy.png]
+![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson%205%20PLSR_component%20accuracy.png)
