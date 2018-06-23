@@ -60,7 +60,6 @@ for i, row in enumerate(df.columns[2:]):
                     rsquared_adj = model.rsquared_adj
             #print(here)
 print(highest + " "  + str(rsquared_adj))
-```
 
 The result is:
 Violent_crime, Murder, Rape_revised, Rape_legacy, Robbery, Aggrevated_assault 0.9982635288682683
