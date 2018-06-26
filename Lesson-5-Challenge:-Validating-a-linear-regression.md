@@ -43,20 +43,40 @@ Violent_crime, Murder 0.9879306423390621
 To test this, we can run this on the validation data.
 
 ```python
-model = sm.formula.api.OLS(df_v['Population'], df_v[['Violent_crime', 'Murder']].astype(float)).fit()
 regr = linear_model.LinearRegression()
-X = df_v[['Violent_crime', 'Murder']]
 Y = df_v['Population'].values.reshape(-1, 1)
-model2 = regr.fit(X, Y)
-print(model.rsquared_adj)
-print(np.mean(cross_val_score(model2, df_c[highest.split(', ')], df_c['Population'], cv=5)))      
+X = df_v[['Violent_crime', 'Murder']] # 'Rape_revised', 'Rape_legacy', 'Robbery', 'Aggrevated_assault', 'Property_crime', 'Burglary', 'Larceny_theft']]
+model = regr.fit(X, Y)
+print('\nCoefficients: \n', regr.coef_)
+print('\nIntercept: \n', regr.intercept_)
+print('\nR-squared:')
+print(regr.score(X, Y))
+
+result = sm.formula.api.ols(formula="Population ~ Violent_crime + Murder", data=df_v).fit()
+print('\nR-squared:' + str(result.rsquared))
+print('\nAdj R-squared:' + str(result.rsquared_adj))
+print(np.mean(cross_val_score(model, df_v[['Violent_crime', 'Murder']], df_v['Population'], cv=5)))   
 
 #result
 0.8674434132728386
 0.47733246949540187
+
+Coefficients: 
+ [[  58.25850599 1622.45896146]]
+
+Intercept: 
+ [10440.49868285]
+
+R-squared:
+0.9166827426964602
+
+R-squared:0.9166827426964602
+
+Adj R-squared:0.9141956603888919
+0.5656067216122137
 ```
 
-These are pretty good results.
+These are pretty good results.  The adjusted r squared for both is in the 90th percentile and the cross validation is only different by about 10%.
 
 With this in mind, I import another data set, NYC at a different year, scrub it and then run it through to see if it gets the same result.
 
@@ -109,5 +129,5 @@ Adj R-squared:0.9952192161323453
 -0.2667048319455345
 ```
 
-There is a dramatic difference since the adjusted r squared value is so different.
+There is a dramatic difference since the adjusted r squared shows here that the independent features fit the dependent features, yet the cross validation data suggests otherwise, as the model cannot work on smaller portions of this new dataset.
 
