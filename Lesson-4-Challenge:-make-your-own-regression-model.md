@@ -133,9 +133,27 @@ sns.lmplot(x='actual', y='predicted', data=scatter, fit_reg=True)
 So we can run through the same process again, this time removing New York.
 
 The result is that more columns are included but none of the feature columns are included:
+
+```python
 Violent_crime, Murder, Rape_revised, Rape_legacy, Robbery, Aggrevated_assault, Property_crime, Burglary, Larceny_theft 0.811555617341376
 
-When charting the results, we see the same plots, but with more detail.  It looks like NYC was in fact overfitting the data.  From the regression line, we can see that there is a wider variance in all the types of crime than the first regression line showed.
+Coefficients: 
+ [[-3.36396660e+02 -1.05871157e+03 -1.37773123e-12 -4.70237314e+01
+   3.50946992e+02  4.18391648e+02  2.72090332e+02 -3.90903508e+02
+  -2.23302301e+02]]
+
+Intercept: 
+ [5121.77952118]
+
+R-squared:
+0.8729730936895566
+
+R-squared:0.8729730936895566
+
+Adj R-squared:0.8703501192229692
+```
+
+When charting the results, we see the same plots, but with more detail.  It looks like NYC was in fact overfitting the data.  From the regression line, we can see that there is a wider variance in all the types of crime than the first regression line showed, so NYC was indeed influencing the regression line.
 
 ![](https://github.com/alexanderlee08/data-science-unit-2/blob/master/Lesson4%20Challenge_regression_plot%20no%20nyc.png)
 
