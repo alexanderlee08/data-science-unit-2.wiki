@@ -31,54 +31,40 @@ for i, row in enumerate(df_c.columns[2:]):
                     
             #print(here)
 print(highest + " "  + str(rsquared_adj))
-#df[highest.split(', ')]
-#print(df[highest.split(', ')])
 print(highest_cv_score)
 
 #results
-Violent_crime, Murder 0.9879306423390621
-0.6603112801226987
+Violent_crime, Murder 0.38756286293572406
+0.5378715567334553
 ```
 
 To test this, we can run this on the validation data.
 
 ```python
-regr = linear_model.LinearRegression()
+The model:
+Y = df_c['Population'].values.reshape(-1, 1)
+X = df_c[['Violent_crime', 'Murder']] # 'Rape_revised', 'Rape_legacy', 'Robbery', 'Aggrevated_assault', 'Property_crime', 'Burglary', 'Larceny_theft']]
+model_fited = regr.fit(X, Y)
+
+#regr = linear_model.LinearRegression()
 Y = df_v['Population'].values.reshape(-1, 1)
 X = df_v[['Violent_crime', 'Murder']] # 'Rape_revised', 'Rape_legacy', 'Robbery', 'Aggrevated_assault', 'Property_crime', 'Burglary', 'Larceny_theft']]
-model = regr.fit(X, Y)
-print('\nCoefficients: \n', regr.coef_)
-print('\nIntercept: \n', regr.intercept_)
-print('\nR-squared:')
-print(regr.score(X, Y))
+model_fited.predict(X)
 
 result = sm.formula.api.ols(formula="Population ~ Violent_crime + Murder", data=df_v).fit()
 print('\nR-squared:' + str(result.rsquared))
 print('\nAdj R-squared:' + str(result.rsquared_adj))
-print(np.mean(cross_val_score(model, df_v[['Violent_crime', 'Murder']], df_v['Population'], cv=5)))   
+print(np.mean(cross_val_score(model_fited, df_v[['Violent_crime', 'Murder']], df_v['Population'], cv=5)))
 
-#result
-0.8674434132728386
-0.47733246949540187
-
-Coefficients: 
- [[  58.25850599 1622.45896146]]
-
-Intercept: 
- [10440.49868285]
-
-R-squared:
-0.9166827426964602
+#results
 
 R-squared:0.9166827426964602
 
 Adj R-squared:0.9141956603888919
-0.5656067216122137
+0.32873350163320414
 ```
 
-These are pretty good results.  The adjusted r squared for both is in the 90th percentile and the cross validation is only different by about 10%.
-
-With this in mind, I import another data set, NYC at a different year, scrub it and then run it through to see if it gets the same result.
+These are okay results.  Cross validation is about half as good.  To verify we can run the entire dataset through the model and then import another data set, NYC at a different year, scrub it and then run it through to see if it gets the same result.
 
 ```python
 df2 = pd.read_csv("Google Drive/Python/FBIcrime-2014.csv", skipfooter=7, skiprows=5, names=['Population', 'Violent_crime', 'Murder', 'Rape_revised', 'Rape_legacy', 'Robbery', 'Aggrevated_assault', 'Property_crime', 'Burglary', 'Larceny_theft', 'Motor_vehicle_theft', 'Arson'], dtype=str, engine='python', index_col=None)
@@ -95,39 +81,23 @@ df2['Aggrevated_assault'] = df2['Aggrevated_assault'].apply(lambda x: float(x.re
 df2['Robbery'] = df2['Robbery'].apply(lambda x: float(x.replace(',', '')))
 df2.fillna(0, inplace=True)
 
-#print(df2['Population'])
-
-regr = linear_model.LinearRegression()
 Y = df2['Population'].values.reshape(-1, 1)
 X = df2[['Violent_crime', 'Murder']] # 'Rape_revised', 'Rape_legacy', 'Robbery', 'Aggrevated_assault', 'Property_crime', 'Burglary', 'Larceny_theft']]
-model3 = regr.fit(X, Y)
-
-# Inspect the results.
-print('\nCoefficients: \n', regr.coef_)
-print('\nIntercept: \n', regr.intercept_)
-print('\nR-squared:')
-print(regr.score(X, Y))
-
-result = sm.formula.api.ols(formula="Population ~ Violent_crime + Murder", data=df2).fit()
-print('\nR-squared:' + str(result.rsquared))
-print('\nAdj R-squared:' + str(result.rsquared_adj))
-print(np.mean(cross_val_score(model3, df2[['Violent_crime', 'Murder']], df2['Population'], cv=5)))
+model_fited.predict(X)
 
 #results
-Coefficients: 
- [[ 5.0845034  22.13987495]]
-
-Intercept: 
- [-35.55336658]
-
-R-squared:
-0.995245198653365
-
-R-squared:0.9952451986533651
-
-Adj R-squared:0.9952192161323453
 -0.2667048319455345
 ```
 
-There is a dramatic difference since the adjusted r squared shows here that the independent features fit the dependent features, yet the cross validation data suggests otherwise, as the model cannot work on smaller portions of this new dataset.
+This model did terribly with new data.
 
+When running with the entire original dataset:
+
+```python
+print(np.mean(cross_val_score(model_fited, df[['Violent_crime', 'Murder']], df['Population'], cv=5)))
+
+#results
+0.5376086564905609
+```
+
+It looks like the model overfit on the training data.  To really test it, I would have to compare each model generated in the loop with the some kind of data running on that model and select the model that has the least difference between the two.
